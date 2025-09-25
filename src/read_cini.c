@@ -28,11 +28,25 @@ void ReadCini(const char dir[], int nsub, const chemtbl_struct *chemtbl, rttbl_s
     // Read lower zone concentration
     FindLine(fp, "DZ", &lno, cmdstr);
     ReadConc(fp, rttbl->num_stc, chemtbl, &lno, subcatch[0].chms[LZ].tot_conc, subcatch[0].chms[LZ].ssa, subcatch[0].chms[LZ].k_cini, subcatch[0].chms[LZ].q10, subcatch[0].chms[LZ].sw_thld, subcatch[0].chms[LZ].sw_exp, subcatch[0].chms[LZ].n_alpha);
+   
+
+    // Read stream zone concentration 2025-09-25
+    FindLine(fp, "STREAM", &lno, cmdstr);
+    ReadConc(fp, rttbl->num_stc, chemtbl, &lno, subcatch[0].chms[STREAM].tot_conc, subcatch[0].chms[STREAM].ssa, subcatch[0].chms[STREAM].k_cini, subcatch[0].chms[STREAM].q10, subcatch[0].chms[STREAM].sw_thld, subcatch[0].chms[STREAM].sw_exp, subcatch[0].chms[STREAM].n_alpha);
+
+    
+
+
 
     //To check if UZ and LZ has same k or rate for each mineral
     for (i = 0; i < rttbl->num_min; i++){
         if (subcatch[0].chms[LZ].k_cini[i + rttbl->num_stc - rttbl->num_min]!=subcatch[0].chms[UZ].k_cini[i + rttbl->num_stc - rttbl->num_min]){
             biort_printf(VL_ERROR, "k for minerals in cini should be same in both UZ and LZ \n");
+            exit(EXIT_FAILURE);
+        }
+        // added 2025-09-25
+        if (subcatch[0].chms[LZ].k_cini[i + rttbl->num_stc - rttbl->num_min]!=subcatch[0].chms[STREAM].k_cini[i + rttbl->num_stc - rttbl->num_min]){
+            biort_printf(VL_ERROR, "k for minerals in cini should be same in stream, UZ, and LZ \n");
             exit(EXIT_FAILURE);
         }
     }
@@ -71,6 +85,8 @@ void ReadConc(FILE *fp, int num_stc, const chemtbl_struct chemtbl[], int *lno, d
                 biort_printf(VL_ERROR, "Error reading initial condition in %s at Line %d.\n", "cini.txt", *lno);
                 exit(EXIT_FAILURE);
             }
+            
+
         }
         else
         {
