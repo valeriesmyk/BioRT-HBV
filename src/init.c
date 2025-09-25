@@ -40,6 +40,8 @@ void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_
             &subcatch[ksub].chms[UZ]);
         InitChemState(subcatch[ksub].porosity_lz, subcatch[ksub].ws[0][LZ], chemtbl, rttbl, ctrl,
             &subcatch[ksub].chms[LZ]);
+        // InitChemState(subcatch[ksub].porosity_stream, subcatch[ksub].ws[0][LZ], chemtbl, rttbl, ctrl,
+        //     &subcatch[ksub].chms[STREAM])
     }
 }
 

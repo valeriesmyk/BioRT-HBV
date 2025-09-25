@@ -11,7 +11,7 @@ void ReadSoil(const char dir[], int nsub, subcatch_struct sub[])
     sprintf(fn, "input/%s/soil.txt", dir);
     fp = fopen(fn, "r");
 
-    biort_printf(VL_NORMAL, "SOIL PARAMTERS\n");
+    biort_printf(VL_NORMAL, "SOIL PARAMETERS\n");
 
     NextLine(fp, cmdstr, &lno);   // 2021-05-14
     ReadParam(cmdstr, "POROSITY_SF", 'd', fn, lno, &sub[0].porosity_surface);
@@ -24,6 +24,11 @@ void ReadSoil(const char dir[], int nsub, subcatch_struct sub[])
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "POROSITY_DZ", 'd', fn, lno, &sub[0].porosity_lz);
     biort_printf(VL_NORMAL, "  Deep zone porosity is %.2f m3 m-3.\n", sub[0].porosity_lz);
+
+    // Added 9-22-25: Reading in stream porosity from soil.txt
+    NextLine(fp, cmdstr, &lno);
+    ReadParam(cmdstr, "POROSITY_STREAM", 'd', fn, lno, &sub[0].porosity_stream);
+    biort_printf(VL_NORMAL, "  Stream zone porosity is %.2f m3 m-3.\n", sub[0].porosity_stream);
 
     //NextLine(fp, cmdstr, &lno);  // 2021-05-14
     //ReadParam(cmdstr, "WS_PASSIVE_SF", 'd', fn, lno, &sub[0].res_surface);
@@ -39,6 +44,12 @@ void ReadSoil(const char dir[], int nsub, subcatch_struct sub[])
     ReadParam(cmdstr, "WS_PASSIVE_DZ", 'd', fn, lno, &sub[0].res_lz);
     sub[0].res_lz = MAX(sub[0].res_lz, STORAGE_MIN);
     biort_printf(VL_NORMAL, "  Deep zone passive water storage is %.2f mm.\n", sub[0].res_lz);
+
+    // Added 9-22-25: Reading in stream passive water storage from soil.txt
+    NextLine(fp, cmdstr, &lno);
+    ReadParam(cmdstr, "WS_PASSIVE_STREAM", 'd', fn, lno, &sub[0].res_stream);
+    sub[0].res_stream = MAX(sub[0].res_stream, STORAGE_MIN);
+    biort_printf(VL_NORMAL, "  Stream passive water storage is %.2f mm.\n", sub[0].res_stream);
 
     NextLine(fp, cmdstr, &lno);  // 2021-05-14
     ReadParam(cmdstr, "DEPTH_SF", 'd', fn, lno, &sub[0].d_surface);

@@ -181,7 +181,7 @@ typedef struct calib_struct
 typedef struct subcatch_struct
 {
     double        **ws;                     // water storages (mm)
-    double        **q;                      // water fluxes (mm day-1)
+    double        **q;                      // water fluxes (mm day-1)23
     double        **prcp_conc_time;         // time-series precipitation concentration (mol L-1)  2021-05-20
     double         *tmp;                    // air temperature (degree C)
     double          prcp_conc[MAXSPS];      // concentration in precipitation (mol kgH2O-1)
@@ -195,9 +195,11 @@ typedef struct subcatch_struct
     double          porosity_surface;       // surface zone porosity (m3 m-3), 2021-05-14
     double          porosity_uz;            // upper zone porosity (m3 m-3)
     double          porosity_lz;            // lower zone porosity (m3 m-3)
+    double          porosity_stream;        // stream zone porosity (m3 m-3) // added 2025-09-25
     double          res_surface;            // surface zone passive water storage (mm), 2021-05-14
     double          res_uz;                 // upper zone passive water storage (mm)
     double          res_lz;                 // lower zone passive water storage (mm)
+    double          res_stream;             // stream passive water storage (mm) // added 2025-09-25
     double          sfcf;                   // snow fall correction factor
     double          tt;                     // threshold temperature (degree C)
     double          react_rate[NWS][MAXSPS];// reaction rate (mol m-2 day-1)
