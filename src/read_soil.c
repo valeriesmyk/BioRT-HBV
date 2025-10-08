@@ -48,7 +48,7 @@ void ReadSoil(const char dir[], int nsub, subcatch_struct sub[])
     // Added 9-22-25: Reading in stream passive water storage from soil.txt
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "WS_PASSIVE_STREAM", 'd', fn, lno, &sub[0].res_stream);
-    sub[0].res_stream = MAX(sub[0].res_stream, STORAGE_MIN);
+    // sub[0].res_stream = MAX(sub[0].res_stream, STORAGE_MIN);
     biort_printf(VL_NORMAL, "  Stream passive water storage is %.2f mm.\n", sub[0].res_stream);
 
     NextLine(fp, cmdstr, &lno);  // 2021-05-14

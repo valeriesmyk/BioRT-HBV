@@ -39,6 +39,7 @@ int main(int argc, char *argv[])
     // Read subcatchment soil parameters
     ReadSoil(dir, nsub, subcatch);
 
+
     // Read chemistry control file
     ReadChem(dir, &ctrl, &rttbl, chemtbl, kintbl);
 
@@ -60,6 +61,7 @@ int main(int argc, char *argv[])
     if (ctrl.precipchem_numexp == 1){
         ctrl.recycle = ctrl.recycle - 1;
         CopyConstSubcatchProp(nsub, subcatch, subcatch_numexp);
+        
         ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps_numexp,  &steps_numexp, subcatch_numexp, 1);//
         ReadPrecipChem(dir, nsub, ctrl.step_size, &nsteps_numexp, &steps_numexp, subcatch_numexp, rttbl.num_stc, chemtbl, 1);
     }
@@ -92,14 +94,38 @@ int main(int argc, char *argv[])
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch); // 2021-05-20
 
             //if there is Q0 flow, and reaction in surface is activated
+            // not edited yet
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
             
             // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
             UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch);
+            // printf("Post transport: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+        
+            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
 
+            // }
             StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch);
+            // printf("Post stream speciation: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
 
+            // }
+            StreamReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch, 1); 
+            // printf("Post stream reaction: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
+
+            // }
             PrintDailyResults(fp, ctrl.transpt, steps[kstep], nsub, &rttbl, subcatch);
 
             if (ctrl.transpt == KIN_REACTION)
@@ -111,6 +137,14 @@ int main(int argc, char *argv[])
             {
                 Speciation(nsub, chemtbl, &ctrl, &rttbl, subcatch);
             }
+            // printf("Post second speciation: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
+
+            // }
 
 
         }
@@ -131,19 +165,52 @@ int main(int argc, char *argv[])
         biort_printf(VL_NORMAL, "\nHBV-BioRT %s numerical experiment started.\n", dir);
 
         for (kstep = 0; kstep < nsteps_numexp; kstep++){
+            // printf("Beginning of numexp step: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+
+            // }
 
 
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch_numexp); // 2021-05-20
-
+        
             //if there is Q0 flow, and reaction in surface is activated
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
             
             // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
             UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch_numexp);
+            // printf("Post transport: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
 
+            // }
             StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
+            // printf("Post stream speciation: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
 
+            // }
+            StreamReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp, 1); 
+            // printf("Post stream reaction: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+
+            // }
+
+            
             PrintDailyResults(fp, ctrl.transpt, steps_numexp[kstep], nsub, &rttbl, subcatch_numexp);
 
             if (ctrl.transpt == KIN_REACTION)
@@ -155,6 +222,14 @@ int main(int argc, char *argv[])
             {
                 Speciation(nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
             }
+            // printf("Post second speciation: \n");
+            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // {
+                
+            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+
+            // }
 
         }
 

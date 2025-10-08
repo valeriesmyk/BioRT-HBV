@@ -38,12 +38,42 @@ void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_
             &subcatch[ksub].chms[SURFACE]);
         InitChemState(subcatch[ksub].porosity_uz, subcatch[ksub].ws[0][UZ], chemtbl, rttbl, ctrl,
             &subcatch[ksub].chms[UZ]);
+        // for (kspc = 1; kspc < rttbl->num_stc; kspc++)
+        // {
+        //     printf("Volume uz: %f\n", subcatch[ksub].ws[0][UZ]);
+        //     printf("%i tot mol uz: %f\n", kspc, subcatch[ksub].chms[UZ].tot_mol[kspc]);
+        //     printf("%i tot conc uz: %f\n", kspc, subcatch[ksub].chms[UZ].tot_conc[kspc]);
+
+        // }
         InitChemState(subcatch[ksub].porosity_lz, subcatch[ksub].ws[0][LZ], chemtbl, rttbl, ctrl,
             &subcatch[ksub].chms[LZ]);
+        // for (kspc = 1; kspc < rttbl->num_stc; kspc++)
+        // {
+        //     printf("Volume lz: %f\n", subcatch[ksub].ws[0][LZ]);
+        //     printf("%i tot mol lz: %f\n", kspc, subcatch[ksub].chms[LZ].tot_mol[kspc]);
+        //     printf("%i tot conc lz: %f\n", kspc, subcatch[ksub].chms[LZ].tot_conc[kspc]);
+
+        // }
+
+        // for (kspc = 1; kspc < rttbl->num_stc; kspc++)
+        // {
+        //     printf("Volume stream passive: %f\n", subcatch[ksub].res_stream);
+        //     printf("%i tot mol stream pre init: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
+        //     printf("%i tot conc stream pre init: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc]);
+
+        // }
         // initializing stream water chemistry 2025-09-25
         // water storage is passive water storage in the stream
         InitChemState(subcatch[ksub].porosity_stream, subcatch[ksub].res_stream, chemtbl, rttbl, ctrl, // 2025-09-25
-            &subcatch[ksub].chms[STREAM])
+            &subcatch[ksub].chms[STREAM]);
+        // for (kspc = 1; kspc < rttbl->num_stc; kspc++)
+        // {
+        //     printf("Volume stream passive: %f\n", subcatch[ksub].res_stream);
+        //     printf("%i tot mol stream post init: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
+        //     printf("%i tot conc stream post init: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc]);
+
+        // }
+
     }
 }
 
@@ -96,5 +126,8 @@ void InitChemState(double smcmax, double vol, const chemtbl_struct chemtbl[], co
     for (kspc = 0; kspc < rttbl->num_stc; kspc++)
     {
         chms->tot_mol[kspc] = chms->tot_conc[kspc] * vol;
+ 
     }
+
+
 }
