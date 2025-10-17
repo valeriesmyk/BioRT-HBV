@@ -55,6 +55,54 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
         default:
             break;
     }
+
+    // added 2025-10-08
+    NextLine(fp, cmdstr, &lno);
+    ReadParam(cmdstr, "STREAM_REACTION", 'i', fn, lno, &ctrl->streamreaction);
+    switch (ctrl->sfreaction)
+    {
+        case 0:
+            biort_printf(VL_NORMAL, "  Stream reactions disabled.\n");
+            break;
+        case 1:
+            biort_printf(VL_NORMAL, "  Stream reactions enabled. \n");
+            break;
+            // under construction.
+        default:
+            break;
+    }
+
+    // added 2025-10-15
+    NextLine(fp, cmdstr, &lno);
+    ReadParam(cmdstr, "SOIL_DIFFUSION", 'i', fn, lno, &ctrl->soil_diffusion);
+    switch (ctrl->sfreaction)
+    {
+        case 0:
+            biort_printf(VL_NORMAL, "  Soil gas diffusion disabled.\n");
+            break;
+        case 1:
+            biort_printf(VL_NORMAL, "  Soil gas diffusion enabled. \n");
+            break;
+            // under construction.
+        default:
+            break;
+    }
+
+    // added 2025-10-15
+    NextLine(fp, cmdstr, &lno);
+    ReadParam(cmdstr, "STREAM_DIFFUSION", 'i', fn, lno, &ctrl->stream_diffusion);
+    switch (ctrl->sfreaction)
+    {
+        case 0:
+            biort_printf(VL_NORMAL, "  Stream gas diffusion disabled.\n");
+            break;
+        case 1:
+            biort_printf(VL_NORMAL, "  Stream gas diffusion enabled. \n");
+            break;
+            // under construction.
+        default:
+            break;
+    }
     
     NextLine(fp, cmdstr, &lno);  // 2021-05-20
     ReadParam(cmdstr, "PRECIPCHEM", 'i', fn, lno, &ctrl->precipchem);

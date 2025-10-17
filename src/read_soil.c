@@ -63,5 +63,10 @@ void ReadSoil(const char dir[], int nsub, subcatch_struct sub[])
     ReadParam(cmdstr, "DEPTH_DZ", 'd', fn, lno, &sub[0].d_lz);
     biort_printf(VL_NORMAL, "  Depth of deep zone is %.2f mm.\n", sub[0].d_lz);
 
+    NextLine(fp, cmdstr, &lno);
+    ReadParam(cmdstr, "DEPTH_STREAM", 'd', fn, lno, &sub[0].d_stream);
+    biort_printf(VL_NORMAL, "  Depth of stream sediment zone is %.2f mm.\n", sub[0].d_stream);
+
+
     fclose(fp);
 }

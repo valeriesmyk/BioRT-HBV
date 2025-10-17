@@ -86,6 +86,9 @@ typedef struct ctrl_struct
     int             actv_mode;              // activity coefficient mode: 0 = unity coefficient, 1 = DH equation
     int             transpt;                // transport only flag: 0 = simulate kinetic reaction, 1 = transport only
     int             sfreaction;             // surface reaction mode: 0 = no surface reactions simulated, 1 = surface reactions simulated   2023-09-11
+    int             streamreaction;         // stream reaction mode: 0 = no stream reactions simulated, 1 = stream reactions simulated   2025-10-08
+    int             soil_diffusion;         // 0 = no diffusion of gases from soil, 1 = diffusion of gases from soil simulated   2025-10-15
+    int             stream_diffusion;       // 0 = no diffusion of gases from stream, 1 = diffusion of gases from stream simulated   2025-10-15
     int             precipchem;             // precipitation chemistry mode: 0 = constant precipitation chemistry, 1 = time-series precipitation chemistry   2021-05-20
     int             precipchem_numexp;      // Numerical experiment mode: 0 = same precipitation chemistry during warm-up and simulation
                                             // 1 = different precipitation chemistry during warm-up and simulation useful for numerical experiment  2021-09-09
@@ -188,6 +191,7 @@ typedef struct subcatch_struct
     double          d_surface;              // surface zone maximum water (passive + dynamic) storage capacity (mm)
     double          d_uz;                   // upper zone maximum water (passive + dynamic) storage capacity (mm)
     double          d_lz;                   // lower zone maximum water (passive + dynamic) storage capacity (mm)
+    double          d_stream;               // stream maximum water storage capacity
     double          k1;                     // recession coefficient for upper zone (day -1)
     double          k2;                     // recession coefficient for lower zone (day -1)
     double          maxbas;                 // routing parameter
@@ -200,6 +204,8 @@ typedef struct subcatch_struct
     double          res_uz;                 // upper zone passive water storage (mm)
     double          res_lz;                 // lower zone passive water storage (mm)
     double          res_stream;             // stream passive water storage (mm) // added 2025-09-25
+    double          D_soil;                 // diffusion coefficient in soil ()   // added 2025-10-15
+    double          k_stream;               // diffusion coefficient in stream ()   // added 2025-10-15
     double          sfcf;                   // snow fall correction factor
     double          tt;                     // threshold temperature (degree C)
     double          react_rate[NWS][MAXSPS];// reaction rate (mol m-2 day-1)
@@ -244,6 +250,7 @@ void            ReadChem(const char [], ctrl_struct *, rttbl_struct *, chemtbl_s
 void            ReadCini(const char [], int, const chemtbl_struct *, rttbl_struct *, subcatch_struct []);
 void            ReadConc(FILE *, int, const chemtbl_struct [], int *, double [], double [], double [], double [], double[], double[], double[]);
 void            ReadDHParam(const char [], int, double *);
+void            ReadEfflux(const char [], int, subcatch_struct []);
 void            ReadHbvParam(const char [], int, subcatch_struct []);
 void            ReadHbvResults(const char [], int, double, int *, double **, subcatch_struct [], int);
 void            ReadPrecipChem(const char [], int, double, int *, double **, subcatch_struct [], int, const chemtbl_struct [], int);
@@ -268,6 +275,8 @@ void            Speciation(int, const chemtbl_struct [], const ctrl_struct *, co
 int             SpeciesType(const char [], const char []);
 void            StreamReaction(int, int, int, double, const double [], const chemtbl_struct [], const kintbl_struct [],
     const rttbl_struct *, subcatch_struct [], int print);
+void            Diffusion(const char [], int, int, int, int, double, const double [], const chemtbl_struct [], const kintbl_struct [],
+    const rttbl_struct *, subcatch_struct []);
 void            StreamSpeciation(int, int, const chemtbl_struct [], const ctrl_struct *, const rttbl_struct *,
     subcatch_struct []);
 void            SurfaceReaction(int, int, int, double, const double [], const chemtbl_struct [], const kintbl_struct [],

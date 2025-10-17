@@ -19,6 +19,7 @@ void CopyConstSubcatchProp(int nsub, const subcatch_struct subcatch[], subcatch_
     subcatch_numexp[0].d_surface = subcatch[0].d_surface;
     subcatch_numexp[0].d_uz = subcatch[0].d_uz;
     subcatch_numexp[0].d_lz = subcatch[0].d_lz;
+    subcatch_numexp[0].d_stream = subcatch[0].d_stream;
 }
 
 void CopyInitChemSubcatch(int nsub, rttbl_struct *rttbl, const subcatch_struct subcatch[], subcatch_struct subcatch_numexp[])
