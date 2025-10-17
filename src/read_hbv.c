@@ -149,7 +149,7 @@ void ReadHbvResults(const char dir[], int nsub,  double stepsize, int *nsteps, d
                 subcatch[ksub].q[kstep][Q2];
             subcatch[ksub].q[kstep][PERC] = (kstep == 0) ?
                 0.0 : MIN(subcatch[ksub].perc, subcatch[ksub].ws[kstep - 1][UZ] + subcatch[ksub].q[kstep][RECHG]);
-
+            subcatch[ksub].ws[kstep][STREAM] = subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2];  // 2025-10-15
         }
         
         //Change PERC value for 1st time step using water storage for last timestep
@@ -163,6 +163,7 @@ void ReadHbvResults(const char dir[], int nsub,  double stepsize, int *nsteps, d
             subcatch[ksub].ws[kstep][UZ] += subcatch[ksub].res_uz;
             subcatch[ksub].ws[kstep][LZ] += subcatch[ksub].res_lz;
             subcatch[ksub].ws[kstep][UZ] += subcatch[ksub].ws[kstep][SM];
+            subcatch[ksub].ws[kstep][STREAM] += subcatch[ksub].res_stream;  // 2025-10-15
 
         }
         for (kstep = 0; kstep < *nsteps; kstep++)
@@ -200,6 +201,7 @@ void ReadHbvResults(const char dir[], int nsub,  double stepsize, int *nsteps, d
                         //subcatch[ksub].ws[(i * *nsteps)+kstep][SURFACE] = subcatch[ksub].ws[kstep][SURFACE];
                         subcatch[ksub].ws[(i * *nsteps)+kstep][UZ] = subcatch[ksub].ws[kstep][UZ];
                         subcatch[ksub].ws[(i * *nsteps)+kstep][LZ] = subcatch[ksub].ws[kstep][LZ];
+                        subcatch[ksub].ws[(i * *nsteps)+kstep][STREAM] = subcatch[ksub].ws[kstep][STREAM]; // 2025-10-15
                         subcatch[ksub].q[(i * *nsteps)+kstep][PRECIP] = subcatch[ksub].q[kstep][PRECIP];
                         subcatch[ksub].q[(i * *nsteps)+kstep][RECHG] = subcatch[ksub].q[kstep][RECHG];
                         subcatch[ksub].q[(i * *nsteps)+kstep][PERC] = subcatch[ksub].q[kstep][PERC];
