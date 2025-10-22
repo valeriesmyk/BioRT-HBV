@@ -34,7 +34,7 @@ void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_
         }
 
         // Initialize upper and lower zone concentrations taking into account speciation
-        InitChemState(subcatch[ksub].porosity_surface, subcatch[ksub].ws[0][SURFACE], chemtbl, rttbl, ctrl,    // 2021-05-07
+        InitChemState(1, subcatch[ksub].ws[0][SURFACE], chemtbl, rttbl, ctrl,    // 2021-05-07
             &subcatch[ksub].chms[SURFACE]);
         InitChemState(subcatch[ksub].porosity_uz, subcatch[ksub].ws[0][UZ], chemtbl, rttbl, ctrl,
             &subcatch[ksub].chms[UZ]);
@@ -64,7 +64,7 @@ void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_
         // }
         // initializing stream water chemistry 2025-09-25
         // water storage is passive water storage in the stream
-        InitChemState(subcatch[ksub].porosity_stream, subcatch[ksub].res_stream, chemtbl, rttbl, ctrl, // 2025-09-25
+        InitChemState(1, subcatch[ksub].res_stream, chemtbl, rttbl, ctrl, // 2025-09-25
             &subcatch[ksub].chms[STREAM]);
         // for (kspc = 1; kspc < rttbl->num_stc; kspc++)
         // {

@@ -196,10 +196,10 @@ typedef struct subcatch_struct
     double          k2;                     // recession coefficient for lower zone (day -1)
     double          maxbas;                 // routing parameter
     double          perc;                   // percolation rate (mm day-1)
-    double          porosity_surface;       // surface zone porosity (m3 m-3), 2021-05-14
+    // double          porosity_surface;       // surface zone porosity (m3 m-3), 2021-05-14
     double          porosity_uz;            // upper zone porosity (m3 m-3)
     double          porosity_lz;            // lower zone porosity (m3 m-3)
-    double          porosity_stream;        // stream zone porosity (m3 m-3) // added 2025-09-25
+    // double          porosity_stream;        // stream zone porosity (m3 m-3) // added 2025-09-25
     double          res_surface;            // surface zone passive water storage (mm), 2021-05-14
     double          res_uz;                 // upper zone passive water storage (mm)
     double          res_lz;                 // lower zone passive water storage (mm)
