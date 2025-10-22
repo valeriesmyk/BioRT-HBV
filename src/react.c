@@ -28,9 +28,9 @@ void SurfaceReaction(int kstep, int nsub,int ctrl_sfreaction, double stepsize, c
 
             
             temp = subcatch[ksub].tmp[kstep];
-            porosity=subcatch[ksub].porosity_surface;
+            porosity=1;
             depth=subcatch[ksub].d_surface;//subcatch[ksub].ws[kstep][SURFACE];
-            satn=1;
+            satn= subcatch[ksub].ws[kstep][SURFACE] / (porosity*depth); // updated 2025-10-22, previously 1.
             Zw=0;
             // printf("beginning sf reaction Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
             
@@ -103,9 +103,9 @@ void StreamReaction(int kstep, int nsub,int ctrl_streamreaction, double stepsize
             
             
             temp = subcatch[ksub].tmp[kstep];
-            porosity=subcatch[ksub].porosity_stream;
-            depth=subcatch[ksub].d_stream;//subcatch[ksub].ws[kstep][STREAM];
-            satn=1;
+            porosity=1;
+            depth=subcatch[ksub].d_stream;
+            satn= subcatch[ksub].ws[kstep][STREAM] / (porosity*depth); 
             Zw=0;
 
             
@@ -252,7 +252,7 @@ void Reaction(int kstep, int nsub, double stepsize, const double steps[], const 
     double          porosity;
     double          Zw;
     const int       NZONES = 2;   // 2021-05-14
-
+    printf("Step: %i\n", kstep);
     for (ksub = 0; ksub < nsub; ksub++)
     {
         //ftemp = SoilTempFactor(rttbl->q10, subcatch[ksub].tmp[kstep]);
@@ -260,6 +260,7 @@ void Reaction(int kstep, int nsub, double stepsize, const double steps[], const 
 
         for (kzone = UZ; kzone < UZ + NZONES; kzone++)   // 2021-05-14
         {
+            printf("    Zone: %i\n", kzone);
             // for (kspc = 0; kspc < MAXSPS; kspc++)
             // {
             //     if (kspc == 1) {
@@ -304,6 +305,7 @@ void Reaction(int kstep, int nsub, double stepsize, const double steps[], const 
 
             if (satn > 1.0E-2)
             {
+                
                 substep = ReactControl(chemtbl, kintbl, rttbl, stepsize, porosity, depth, satn, temp, Zw,
                     subcatch[ksub].react_rate[kzone], &subcatch[ksub].chms[kzone]);
 
@@ -420,7 +422,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
     {
         rate_spe[i] = 0.0;
     }
-    printf("Got here1");
+
     // printf("Number mineral kinetic reactions: %f, number aqueous kinetic reactions: %f\n", rttbl->num_mkr, rttbl->num_akr);
     for (i = 0; i < rttbl->num_mkr + rttbl->num_akr; i++)
     {
@@ -477,7 +479,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             rate_spe[j] += rate_pre[i] * rttbl->dep_kin[i][j];
         }
     }
-    printf("Got here2");
+
 
     for (i = 0; i < rttbl->num_mkr + rttbl->num_akr; i++)
     {
@@ -489,7 +491,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             area[min_pos] = (chms->prim_conc[kintbl[i].position] < 1.0E-8) ? 0.0 : area[min_pos];
         }
     }
-    printf("Got here3");
+
 
     for (i = 0; i < rttbl->num_spc; i++)
     {
@@ -497,7 +499,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         // rate(mol/m2 water/s)= rate(mol/m2 pm/s)*inv_sat(L of porous space/L of water)/porosity(L of porous space/L of pm)
         rate_spe[i] *= (chemtbl[i].itype == AQUEOUS) ? (inv_sat/porosity) : 1.0;
     }
-    printf("Got here4");
+
 
     jcb = newDenseMat(rttbl->num_stc - rttbl->num_min, rttbl->num_stc - rttbl->num_min);
 
@@ -507,7 +509,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
 
     tot_cec = 0.0;
     imat = 0;
-    printf("Got here5");
+
     for (i = 0; i < rttbl->num_stc + rttbl->num_ssc; i++)
     {
         tmpconc[i] = (i < rttbl->num_stc) ? log10(chms->prim_conc[i]) : log10(chms->sec_conc[i - rttbl->num_stc]);
@@ -517,7 +519,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         imat += 0.5 * pow(10, tmpconc[i]) * chemtbl[i].charge * chemtbl[i].charge;
     }
     iroot = sqrt(imat);
-    printf("Got here6");
+
     for (i = 0; i < rttbl->num_stc + rttbl->num_ssc; i++)
     {
         switch (chemtbl[i].itype)
@@ -537,7 +539,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
                 break;
         }
     }
-    printf("Got here7");
+
 
     control = 0;
     max_error = 0.0;
@@ -553,7 +555,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             tmpval -= rttbl->keq[i] + gamma[i + rttbl->num_stc];
             tmpconc[i + rttbl->num_stc] = tmpval;
         }
-        printf("Got here7.1");
+
 
         for (j = 0; j < rttbl->num_stc; j++)
         {
@@ -573,7 +575,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
                 }
                 iap[i] = pow(10, iap[i]);
                 temp_keq = pow(10, rttbl->keq_kin[i]);
-                printf("Got here7.2");
+
 
 #if NOT_YET_IMPLEMENTED
                 if (iap[i] < temp_keq)
@@ -608,7 +610,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             
             else if (kintbl[i].type == MONOD)
             {
-                printf("Got here7.3");
+
                 monodterm = 1.0;
                 inhibterm = 1.0;
 
@@ -644,7 +646,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             // rate(mol/m2 water/s)= rate(mol/m2 pm/s)*inv_sat(L of porous space/L of water)/porosity(L of porous space/L of pm)
             rate_spet[i] *= (chemtbl[i].itype == AQUEOUS) ? (inv_sat/porosity) : 1.0;
         }
-        printf("Got here7.4");
+
 
         for (i = 0; i < rttbl->num_stc - rttbl->num_min; i++)
         {
@@ -656,11 +658,11 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             tot_conc[i] = tmpval;
             residue[i] = tmpval - (chms->tot_conc[i] + (rate_spe[i] + rate_spet[i]) * stepsize * 0.5);
         }
-        printf("Got here7.5");
+
 
         if (control % SKIP_JACOB == 0)
         {
-            printf("Got here7.6");
+
             for (k = 0; k < rttbl->num_stc - rttbl->num_min; k++)
             {
                 tmpconc[k] += TMPPRB;
@@ -687,7 +689,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
                 tmpconc[k] -= TMPPRB;
             }
         }
-        printf("Got here7.7");
+
         for (i = 0; i < rttbl->num_stc - rttbl->num_min; i++)
         {
             x[i] = -residue[i];
@@ -697,7 +699,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         if (pivot_flg != 0)
         {
             destroyMat(jcb);
-            printf("Got here7.8");
+
             return 1;
         }
 
@@ -721,14 +723,13 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         control++;
         if (control > 10)
         {
-            printf("Got here7.9");
             destroyMat(jcb);
             return 1;
         }
     } while (max_error > TOLERANCE);
 
     destroyMat(jcb);
-    printf("Got here8");
+
     for (i = 0; i < rttbl->num_ssc; i++)
     {
         tmpval = 0.0;
@@ -739,7 +740,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         tmpval -= rttbl->keq[i] + gamma[i + rttbl->num_stc];
         tmpconc[i + rttbl->num_stc] = tmpval;
     }
-    printf("Got here9");
+
 
     for (i = 0; i < rttbl->num_stc - rttbl->num_min; i++)
     {
@@ -751,7 +752,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         tot_conc[i] = tmpval;
         residue[i] = tmpval - chms->tot_conc[i];
     }
-    printf("Got here10");
+ 
 
     for (i = 0; i < rttbl->num_stc + rttbl->num_ssc; i++)
     {
@@ -759,9 +760,16 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         {
             if (chemtbl[i].itype == MINERAL)
             {
+                char *result1 = strstr(chemtbl[i].name, "(*g)");
+                
                 chms->tot_conc[i] += (rate_spe[i] + rate_spet[i]) * stepsize * 0.5;
                 chms->prim_actv[i] = 1.0;
                 chms->prim_conc[i] = chms->tot_conc[i];
+                if (result1 != NULL) {
+                    printf("Rate of co2 gas dissolution: %f\n", rate_spe[i] + rate_spet[i]) ;
+                    printf("Rate * stepsize = %f\n", (rate_spe[i] + rate_spet[i]) * stepsize * 0.5);
+                    printf("Primary conc of co2 gas: %f\n", chms->prim_conc[i]);
+                }
             }
             else
             {
@@ -778,7 +786,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
 #endif
         }
     }
-    printf("Got here10");
+
 
     return 0;
 }
@@ -792,19 +800,19 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
     double          substep;
     double          step_counter = 0.0;
     double          conc0[MAXSPS];
-    printf("BEGINNING REACT CONTROL Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
+    // printf("BEGINNING REACT CONTROL Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
     // Copy initial mineral concentration to array
-    printf("Before SolveReact():\n");
-    for (kspc = 0; kspc < MAXSPS; kspc++)
-    {
-        if (kspc == 1) {
-        printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-        printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-        printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-        printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
+    // printf("Before SolveReact():\n");
+    // for (kspc = 0; kspc < MAXSPS; kspc++)
+    // {
+    //     if (kspc == 1) {
+    //     printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
+    //     printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
+    //     printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
+    //     printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
     
-        }
-    }
+    //     }
+    // }
     
     for (kspc = 0; kspc < rttbl->num_min; kspc++)
     {
@@ -815,6 +823,7 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
 
     while (1.0 - step_counter / stepsize > 1.0E-10 && substep > 1.0E-30)
     {
+
         flag = SolveReact(substep, chemtbl, kintbl, rttbl, satn, temp, porosity, Zw, chms);
 
         if (flag == 0)
@@ -827,36 +836,36 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
             substep *= 0.5;
         }
     }
-    printf("After SolveReact():\n");
-    for (kspc = 0; kspc < MAXSPS; kspc++)
-    {
-        if (kspc == 1) {
-        printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-        printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-        printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-        printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
+    // printf("After SolveReact():\n");
+    // for (kspc = 0; kspc < MAXSPS; kspc++)
+    // {
+    //     if (kspc == 1) {
+    //     printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
+    //     printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
+    //     printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
+    //     printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
     
-        }
-    }
+    //     }
+    // }
 
     if (roundi(step_counter) != roundi(stepsize))   // Reactions fail
     {
-        printf("Reactions failed!\n");
+        // printf("Reactions failed!\n");
         return -substep;
     }
     else    // Reactions succeed
     {
-        printf("Reactions succeeded!\n");
-        for (kspc = 0; kspc < MAXSPS; kspc++)
-        {
-            if (kspc == 1) {
-            printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-            printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-            printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-            printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
+        // printf("Reactions succeeded!\n");
+        // for (kspc = 0; kspc < MAXSPS; kspc++)
+        // {
+        //     if (kspc == 1) {
+        //     printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
+        //     printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
+        //     printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
+        //     printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
         
-            }
-        }
+        //     }
+        // }
         for (kspc = 0; kspc < rttbl->num_min; kspc++)
         {
             // Calculate reaction rate (mole/m2-pm/day) = mol/L-pm/day * mm of depth   * (1m/1000mm) * (1000L/1m3)
@@ -871,22 +880,22 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
             // this is problematic
             // porosity * satn * depth should be total volume
             // printf()
-            printf("Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
-            printf("porosity * satn * depth: %f\n", porosity * satn * depth); 
-            printf("kspc %i: Total mol / total conc = volume = %f\n", kspc, chms->tot_mol[kspc] / chms->tot_conc[kspc] );
+            // printf("Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
+            // printf("porosity * satn * depth: %f\n", porosity * satn * depth); 
+            // printf("kspc %i: Total mol / total conc = volume = %f\n", kspc, chms->tot_mol[kspc] / chms->tot_conc[kspc] );
             chms->tot_mol[kspc] = chms->tot_conc[kspc] * porosity * satn * depth; // tot_mol (moles-mm of water/L water ) =tot_conc (mol/L water) * satn * porosity * depth
         }
-        printf("After updating number of moles in ReactControl\n");
-        for (kspc = 0; kspc < MAXSPS; kspc++)
-        {
-            if (kspc == 1) {
-            printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-            printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-            printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-            printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
+        // printf("After updating number of moles in ReactControl\n");
+        // for (kspc = 0; kspc < MAXSPS; kspc++)
+        // {
+        //     if (kspc == 1) {
+        //     printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
+        //     printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
+        //     printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
+        //     printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
         
-            }
-        }
+        //     }
+        // }
         if (roundi(substep) != roundi(stepsize))
         {
             // printf("here1\n");
