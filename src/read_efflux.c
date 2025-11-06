@@ -3,21 +3,39 @@
 
 #include "biort.h"
 
-void ReadEfflux(const char dir[], int nsub, subcatch_struct sub[]){
+void ReadEfflux(const char dir[], int nsub, subcatch_struct sub[], rttbl_struct *rttbl, chemtbl_struct chemtbl[], kintbl_struct kintbl[])
+{
     char            cmdstr[MAXSTRING];
     char            fn[MAXSTRING];
     int             lno = 0;
-    FILE           *fp;
+    int             i;
+    char            temp_str[MAXSTRING];
+    FILE            *fp;
     sprintf(fn, "input/%s/efflux.txt", dir);
     fp = fopen(fn, "r");
 
-    biort_printf(VL_NORMAL, "DIFFUSION PARAMETERS\n");
+    FindLine(fp, "GASES", &lno, fn);
+    rttbl->num_gas = CountLines(fp, cmdstr, 1, "END");
 
-    NextLine(fp, cmdstr, &lno);   // 2021-05-14
-    ReadParam(cmdstr, "DIFFUSION_COEFFICIENT_SOIL", 'd', fn, lno, &sub[0].D_soil);
-    biort_printf(VL_NORMAL, "  SOil diffusion coefficient is %.2f FILL IN HERE!!!.\n", sub[0].D_soil);
-    
-    NextLine(fp, cmdstr, &lno);
-    ReadParam(cmdstr, "DIFFUSION_COEFFICIENT_STREAM", 'd', fn, lno, &sub[0].k_stream);
-    biort_printf(VL_NORMAL, "  Stream diffusion coefficient is %.2f FILL IN HERE!!!.\n", sub[0].k_stream);
+    for (i = 0; i < rttbl->num_gas; i++)
+    {
+        NextLine(fp, cmdstr, &lno);
+        sscanf(cmdstr, "%s", temp_str);
+
+        for (int j = 0; j < rttbl->num_min; j++) {
+            char *gas1 = strstr(chemtbl[j + rttbl->num_stc - rttbl->num_min].name, temp_str);
+
+            if (gas1 != NULL) {
+                if (sscanf(cmdstr, "%*s %*s %lf %*s %lf %*s %lf", &kintbl[j].atmos_conc, &kintbl[j].D_soil, &kintbl[j].k_stream ) != 3)
+                {
+                    biort_printf(VL_ERROR, "Error reading gas information in %s near Line %d.\n", fn, lno);
+                    exit(EXIT_FAILURE);
+                }
+
+            }
+        }
+        
+    }
+
+
 }
