@@ -279,7 +279,7 @@ void            SortChem(char [MAXSPS][MAXSTRING], const int [], int, chemtbl_st
 void            Speciation(int, const chemtbl_struct [], const ctrl_struct *, const rttbl_struct *, subcatch_struct []);
 int             SpeciesType(const char [], const char []);
 void            StreamReaction(int, int, int, double, const double [], const chemtbl_struct [], const kintbl_struct [],
-    const rttbl_struct *, subcatch_struct [], int print);
+    const rttbl_struct *, subcatch_struct []);
 void            Diffusion(const char [], int, int, int, int, double, const double [], const chemtbl_struct [], const kintbl_struct [],
     const rttbl_struct *, subcatch_struct []);
 void            StreamSpeciation(int, int, const chemtbl_struct [], const ctrl_struct *, const rttbl_struct *,
