@@ -107,6 +107,7 @@ typedef struct rttbl_struct
     int             num_cex;                // number of cation exchange
     int             num_mkr;                // number of mineral kinetic reactions
     int             num_akr;                // number of aqueous kinetic reactions
+    int             num_gas;                // number of gases
     double          tmp;                    // temperature of the moment
     double          dep_mtx[MAXSPS][MAXSPS];// dependency of secondary species on primary species
     double          dep_kin[MAXSPS][MAXSPS];// dependency of kinetic species on primary species
@@ -157,6 +158,10 @@ typedef struct kintbl_struct
     int             ninhib;                 // number of inhibition species
     int             inhib_index[MAXDEP];    // position of inhibition species
     double          inhib_para[MAXDEP];     // parameters that controls this inhibition
+    double          atmos_conc;             // atmospheric concentration of the mineral, if it is a gas
+    double          D_soil;                 // diffusion coefficient in soil, if it is a gas
+    double          k_stream;               // diffusion coefficient in stream, if it is a gas
+
 } kintbl_struct;
 
 typedef struct chmstate_struct
@@ -196,7 +201,7 @@ typedef struct subcatch_struct
     double          k2;                     // recession coefficient for lower zone (day -1)
     double          maxbas;                 // routing parameter
     double          perc;                   // percolation rate (mm day-1)
-    // double          porosity_surface;       // surface zone porosity (m3 m-3), 2021-05-14
+    // double          porosity_sf;       // surface zone porosity (m3 m-3), 2021-05-14
     double          porosity_uz;            // upper zone porosity (m3 m-3)
     double          porosity_lz;            // lower zone porosity (m3 m-3)
     // double          porosity_stream;        // stream zone porosity (m3 m-3) // added 2025-09-25
@@ -250,7 +255,7 @@ void            ReadChem(const char [], ctrl_struct *, rttbl_struct *, chemtbl_s
 void            ReadCini(const char [], int, const chemtbl_struct *, rttbl_struct *, subcatch_struct []);
 void            ReadConc(FILE *, int, const chemtbl_struct [], int *, double [], double [], double [], double [], double[], double[], double[]);
 void            ReadDHParam(const char [], int, double *);
-void            ReadEfflux(const char [], int, subcatch_struct []);
+void            ReadEfflux(const char [], int, subcatch_struct [], rttbl_struct *,chemtbl_struct [], kintbl_struct []);
 void            ReadHbvParam(const char [], int, subcatch_struct []);
 void            ReadHbvResults(const char [], int, double, int *, double **, subcatch_struct [], int);
 void            ReadPrecipChem(const char [], int, double, int *, double **, subcatch_struct [], int, const chemtbl_struct [], int);
