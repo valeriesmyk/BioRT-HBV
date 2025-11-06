@@ -79,6 +79,14 @@ void PrintHeader(FILE *fp, int transpt, const rttbl_struct *rttbl, const chemtbl
             sprintf(tempstr, "%s_rate_DZ", chemn);
             fprintf(fp, "\t%-23s", tempstr);
         }
+        
+        for (kspc = 0; kspc < rttbl->num_min; kspc++)
+        {
+            Unwrap(chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name, chemn);
+
+            sprintf(tempstr, "%s_rate_riv", chemn);
+            fprintf(fp, "\t%-23s", tempstr);
+        }
     }
     else    // In transport mode, only print primary species
     {
@@ -218,6 +226,11 @@ void PrintDailyResults(FILE *fp, int transpt, double step, int nsub, const rttbl
             for (kspc = 0; kspc < rttbl->num_min; kspc++)
             {
                 fprintf(fp, "\t%-23lg", subcatch[ksub].react_rate[LZ][kspc]);
+            }
+
+            for (kspc = 0; kspc < rttbl->num_min; kspc++)
+            {
+                fprintf(fp, "\t%-23lg", subcatch[ksub].react_rate[STREAM][kspc]);
             }
         }
         else    // In transport mode, only print primary species
