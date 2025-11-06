@@ -252,40 +252,44 @@ void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const 
     int             kspc;
     static int      init_flag = 1;
 
+    
     // In the first model step, initialize primary concentrations, activities in river. This cannot be done during
     // initialization step because stream concentrations are unknown
-    if (init_flag == 1)
-    {
-        for (ksub = 0; ksub < nsub; ksub++)
-        {
-            for (kspc = 0; kspc < rttbl->num_stc; kspc++)
-            {
-                if (chemtbl[kspc].itype == AQUEOUS)
-                {
-                    subcatch[ksub].chms[STREAM].prim_actv[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
-                    subcatch[ksub].chms[STREAM].prim_conc[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
-                }
-                else
-                {
-                    subcatch[ksub].chms[STREAM].tot_conc[kspc] = ZERO_CONC;
-                    subcatch[ksub].chms[STREAM].prim_conc[kspc] = ZERO_CONC;
-                    subcatch[ksub].chms[STREAM].prim_actv[kspc] = ZERO_CONC;
-                    subcatch[ksub].chms[STREAM].tot_mol[kspc] = 0.0;
-                }
-            }
+    // if (init_flag == 1)
+    // {
+    //     // printf("In init flag block\n");
+    //     for (ksub = 0; ksub < nsub; ksub++)
+    //     {
+    //         for (kspc = 0; kspc < rttbl->num_stc; kspc++)
+    //         {
+    //             if (chemtbl[kspc].itype == AQUEOUS)
+    //             {
+    //                 subcatch[ksub].chms[STREAM].prim_actv[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
+    //                 subcatch[ksub].chms[STREAM].prim_conc[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
+    //             }
+    //             else
+    //             {
+    //                 subcatch[ksub].chms[STREAM].tot_conc[kspc] = ZERO_CONC;
+    //                 subcatch[ksub].chms[STREAM].prim_conc[kspc] = ZERO_CONC;
+    //                 subcatch[ksub].chms[STREAM].prim_actv[kspc] = ZERO_CONC;
+    //                 subcatch[ksub].chms[STREAM].tot_mol[kspc] = 0.0;
+    //             }
+    //         }
 
-            for (kspc = 0; kspc < rttbl->num_ssc; kspc++)
-            {
-                subcatch[ksub].chms[STREAM].sec_conc[kspc] = ZERO_CONC;
-            }
-        }
-    }
+    //         for (kspc = 0; kspc < rttbl->num_ssc; kspc++)
+    //         {
+    //             subcatch[ksub].chms[STREAM].sec_conc[kspc] = ZERO_CONC;
+    //         }
+    //     }
+    // }
+    
 
-    init_flag = 0;
+    // init_flag = 0;
 
     for (ksub = 0; ksub < nsub; ksub++)
     {
-        if (subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2] <= 0.0)
+
+        if (subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2] + subcatch[ksub].res_stream <= 0.0) // 2025-10-23
         {
             for (kspc = 0; kspc < rttbl->num_stc; kspc++)
             {
@@ -313,4 +317,5 @@ void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const 
             SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[STREAM]);
         }
     }
+
 }
