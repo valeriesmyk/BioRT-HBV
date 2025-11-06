@@ -39,7 +39,6 @@ int main(int argc, char *argv[])
     // Read subcatchment soil parameters
     ReadSoil(dir, nsub, subcatch);
 
-
     // Read chemistry control file
     ReadChem(dir, &ctrl, &rttbl, chemtbl, kintbl);
 
@@ -50,9 +49,12 @@ int main(int argc, char *argv[])
     ReadHbvParam(dir, nsub, subcatch);
     ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps, &steps, subcatch, 0);// 
 
+    // 2025-11-06: reading in diffusion parameters from efflux.txt
     if ((ctrl.soil_diffusion == 1) | (ctrl.stream_diffusion == 1)) {
-        ReadEfflux(dir, nsub, subcatch);
+        ReadEfflux(dir, nsub, subcatch, &rttbl, chemtbl, kintbl);
     }
+
+    
 
     // Read time-series precipitation chemistry if defined in chem.txt  2021-05-20
     if (ctrl.precipchem == 1) {
@@ -65,7 +67,7 @@ int main(int argc, char *argv[])
         ctrl.recycle = ctrl.recycle - 1;
         CopyConstSubcatchProp(nsub, subcatch, subcatch_numexp);
         
-        ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps_numexp,  &steps_numexp, subcatch_numexp, 1);//
+        ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps_numexp,  &steps_numexp, subcatch_numexp, 1);
         ReadPrecipChem(dir, nsub, ctrl.step_size, &nsteps_numexp, &steps_numexp, subcatch_numexp, rttbl.num_stc, chemtbl, 1);
     }
 
@@ -94,41 +96,46 @@ int main(int argc, char *argv[])
         for (kstep = 0; kstep < nsteps; kstep++)
 
         {
-            // printf("Start of step %i: \n", kstep);
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "SiO2(aq)");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Beginning of step %i/post-UZ/LZ reaction: \n", kstep);
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
             // Transport and routing
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch); // 2021-05-20
             // printf("Post transport: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-        
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "SiO2(aq)");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Post transport: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
-            
-
             //if there is Q0 flow, and reaction in surface is activated
             // not edited yet
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
             
 
             // printf("Post sf reaction: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-        
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "Calcite");
+            //     if (result1 != NULL) {
+            //         printf("Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
 
 
@@ -137,58 +144,60 @@ int main(int argc, char *argv[])
             // concentrations
             UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch);
             // printf("Post update prim conc: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-        
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "SiO2(aq)");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Post update prim conc: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
-            
             // 2025-10-08
-            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch, 1); 
+            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch); 
             
-            // printf("Post stream reaction: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "SiO2(aq)");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Post stream react: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
 
             // 2025-10-15
             Diffusion(dir, kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
             
             // printf("Post diffusion: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+           
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-            //     printf("%s\n", chemtbl[kspc].name);
-            //     printf("    Step %i prim conc UZ: %f\n", kstep, subcatch[0].chms[UZ].prim_conc[kspc]);
-            //     printf("    Step %i tot conc UZ: %f\n", kstep, subcatch[0].chms[UZ].tot_conc[kspc]);
-            //     printf("    Step %i tot mol UZ: %f\n", kstep, subcatch[0].chms[UZ].tot_mol[kspc]);
-
-            // }
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
-            // {
-            //     printf("%s\n", chemtbl[kspc].name);
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "HCO3");
+            //     if (result1 != NULL) {
+            //         printf("Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
 
             StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch);
-            // printf("Post stream speciation: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // printf("Before printing: \n");
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "SiO2(aq)");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Before printing/ post stream speciation: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
             PrintDailyResults(fp, ctrl.transpt, steps[kstep], nsub, &rttbl, subcatch);
 
@@ -202,22 +211,28 @@ int main(int argc, char *argv[])
                 Speciation(nsub, chemtbl, &ctrl, &rttbl, subcatch);
             }
             // printf("Post second speciation or reaction: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "Calcite");
+            //     if (result1 != NULL) {
+            //         printf("Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
-            
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // printf("End of each step\n");
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "HCO3");
+            //     if (result1 != NULL) {
+            //         printf("Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
+            // printf("\n");
 
 
         }
@@ -238,56 +253,86 @@ int main(int argc, char *argv[])
         biort_printf(VL_NORMAL, "\nHBV-BioRT %s numerical experiment started.\n", dir);
 
         for (kstep = 0; kstep < nsteps_numexp; kstep++){
-            // printf("Beginning of numexp step: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
-            // {
-                
-            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            
 
+            // printf("Total stream storage step %i: %f\n", kstep, subcatch_numexp[0].res_stream + subcatch_numexp[0].q[kstep][Q0] + subcatch_numexp[0].q[kstep][Q1] + subcatch_numexp[0].q[kstep][Q2]);
+
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
+            // {
+            //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Beginning of numexp step: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
 
+            
 
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch_numexp); // 2021-05-20
-        
+            
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
+            // {
+            //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Post transport: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
+            // }
+
             //if there is Q0 flow, and reaction in surface is activated
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
             
             // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
             UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch_numexp);
-            // printf("Post transport: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
-            // {
-                
-            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
-
-            // }
+            
             StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
             // printf("Post stream speciation: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "HCO3");
+            //     if (result1 != NULL) {
+            //         printf("Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
             // 2025-10-08
-            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp, 0); 
+            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp); 
             // printf("Post stream reaction: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Post stream reaction: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
-
-            // Diffusion(dir, kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
+            Diffusion(dir, kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
             
 
-            
+            // printf("Before printing: \n");
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
+            // {
+            //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Before printing: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
+            // }
             PrintDailyResults(fp, ctrl.transpt, steps_numexp[kstep], nsub, &rttbl, subcatch_numexp);
 
             if (ctrl.transpt == KIN_REACTION)
@@ -299,13 +344,17 @@ int main(int argc, char *argv[])
             {
                 Speciation(nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
             }
-            // printf("Post second speciation: \n");
-            // for (int kspc = 1; kspc < rttbl.num_stc; kspc++)
+            
+            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
             // {
-                
-            //     printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
-            //     printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
-
+            //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
+            //     if ((result1 != NULL) & (kstep < 5))  {
+            //         printf("Post second speciation: \n");
+            //         printf("    Name: %s\n", chemtbl[kspc].name);
+            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
+            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
+            //     }
             // }
 
         }
