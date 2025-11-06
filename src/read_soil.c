@@ -17,6 +17,8 @@ void ReadSoil(const char dir[], int nsub, subcatch_struct sub[])
     // ReadParam(cmdstr, "POROSITY_SF", 'd', fn, lno, &sub[0].porosity_surface);
     // biort_printf(VL_NORMAL, "  Surface porosity is %.2f m3 m-3.\n", sub[0].porosity_surface);
 
+
+
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "POROSITY_SZ", 'd', fn, lno, &sub[0].porosity_uz);
     biort_printf(VL_NORMAL, "  Shallow zone porosity is %.2f m3 m-3.\n", sub[0].porosity_uz);
@@ -32,7 +34,7 @@ void ReadSoil(const char dir[], int nsub, subcatch_struct sub[])
 
     NextLine(fp, cmdstr, &lno);  // 2021-05-14
     ReadParam(cmdstr, "WS_PASSIVE_SF", 'd', fn, lno, &sub[0].res_surface);
-    sub[0].res_surface = MAX(sub[0].res_surface, STORAGE_MIN);
+    // sub[0].res_surface = MAX(sub[0].res_surface, STORAGE_MIN);
     biort_printf(VL_NORMAL, "  Surface passive water storage is %.2f mm.\n", sub[0].res_surface);
 
     NextLine(fp, cmdstr, &lno);
