@@ -10,7 +10,9 @@ void CopyConstSubcatchProp(int nsub, const subcatch_struct subcatch[], subcatch_
     subcatch_numexp[0].sfcf = subcatch[0].sfcf;
     subcatch_numexp[0].porosity_uz = subcatch[0].porosity_uz;
     subcatch_numexp[0].porosity_lz = subcatch[0].porosity_lz;
-    //subcatch_numexp[0].res_surface = subcatch[0].res_surface;
+    // subcatch_numexp[0].porosity_stream = subcatch[0].porosity_stream;
+    // subcatch_numexp[0].porosity_sf = subcatch[0].porosity_sf;
+    subcatch_numexp[0].res_surface = subcatch[0].res_surface;
     subcatch_numexp[0].res_uz = subcatch[0].res_uz;
     subcatch_numexp[0].res_lz = subcatch[0].res_lz;
     subcatch_numexp[0].res_stream = subcatch[0].res_stream;
@@ -33,26 +35,32 @@ void CopyInitChemSubcatch(int nsub, rttbl_struct *rttbl, const subcatch_struct s
             subcatch_numexp[ksub].chms[SURFACE].ssa[kspc] = subcatch[ksub].chms[SURFACE].ssa[kspc];
             subcatch_numexp[ksub].chms[UZ].ssa[kspc] = subcatch[ksub].chms[UZ].ssa[kspc];
             subcatch_numexp[ksub].chms[LZ].ssa[kspc] = subcatch[ksub].chms[LZ].ssa[kspc];
+            subcatch_numexp[ksub].chms[STREAM].ssa[kspc] = subcatch[ksub].chms[STREAM].ssa[kspc];
 
             subcatch_numexp[ksub].chms[SURFACE].k_cini[kspc] = subcatch[ksub].chms[SURFACE].k_cini[kspc];
             subcatch_numexp[ksub].chms[UZ].k_cini[kspc] = subcatch[ksub].chms[UZ].k_cini[kspc];
             subcatch_numexp[ksub].chms[LZ].k_cini[kspc] = subcatch[ksub].chms[LZ].k_cini[kspc];
+            subcatch_numexp[ksub].chms[STREAM].k_cini[kspc] = subcatch[ksub].chms[STREAM].k_cini[kspc];
 
             subcatch_numexp[ksub].chms[SURFACE].q10[kspc] = subcatch[ksub].chms[SURFACE].q10[kspc];
             subcatch_numexp[ksub].chms[UZ].q10[kspc] = subcatch[ksub].chms[UZ].q10[kspc];
             subcatch_numexp[ksub].chms[LZ].q10[kspc] = subcatch[ksub].chms[LZ].q10[kspc];
+            subcatch_numexp[ksub].chms[STREAM].q10[kspc] = subcatch[ksub].chms[STREAM].q10[kspc];
 
             subcatch_numexp[ksub].chms[SURFACE].sw_thld[kspc] = subcatch[ksub].chms[SURFACE].sw_thld[kspc];
             subcatch_numexp[ksub].chms[UZ].sw_thld[kspc] = subcatch[ksub].chms[UZ].sw_thld[kspc];
             subcatch_numexp[ksub].chms[LZ].sw_thld[kspc] = subcatch[ksub].chms[LZ].sw_thld[kspc];
+            subcatch_numexp[ksub].chms[STREAM].sw_thld[kspc] = subcatch[ksub].chms[STREAM].sw_thld[kspc];
 
             subcatch_numexp[ksub].chms[SURFACE].sw_exp[kspc] = subcatch[ksub].chms[SURFACE].sw_exp[kspc];
             subcatch_numexp[ksub].chms[UZ].sw_exp[kspc] = subcatch[ksub].chms[UZ].sw_exp[kspc];
             subcatch_numexp[ksub].chms[LZ].sw_exp[kspc] = subcatch[ksub].chms[LZ].sw_exp[kspc];
+            subcatch_numexp[ksub].chms[STREAM].sw_exp[kspc] = subcatch[ksub].chms[STREAM].sw_exp[kspc];
 
             subcatch_numexp[ksub].chms[SURFACE].n_alpha[kspc] = subcatch[ksub].chms[SURFACE].n_alpha[kspc];
             subcatch_numexp[ksub].chms[UZ].n_alpha[kspc] = subcatch[ksub].chms[UZ].n_alpha[kspc];
             subcatch_numexp[ksub].chms[LZ].n_alpha[kspc] = subcatch[ksub].chms[LZ].n_alpha[kspc];
+            subcatch_numexp[ksub].chms[STREAM].n_alpha[kspc] = subcatch[ksub].chms[STREAM].n_alpha[kspc];
 
             subcatch_numexp[ksub].chms[SNOW].prim_conc[kspc] = subcatch[ksub].chms[SNOW].prim_conc[kspc];
             subcatch_numexp[ksub].chms[SURFACE].prim_conc[kspc] = subcatch[ksub].chms[SURFACE].prim_conc[kspc];
@@ -85,6 +93,7 @@ void CopyInitChemSubcatch(int nsub, rttbl_struct *rttbl, const subcatch_struct s
             subcatch_numexp[ksub].chms[SURFACE].sec_conc[kspc] = subcatch[ksub].chms[SURFACE].sec_conc[kspc];
             subcatch_numexp[ksub].chms[UZ].sec_conc[kspc] = subcatch[ksub].chms[UZ].sec_conc[kspc];
             subcatch_numexp[ksub].chms[LZ].sec_conc[kspc] = subcatch[ksub].chms[LZ].sec_conc[kspc];
+            subcatch_numexp[ksub].chms[STREAM].sec_conc[kspc] = subcatch[ksub].chms[STREAM].sec_conc[kspc];
         }
 
     }
