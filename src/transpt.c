@@ -70,13 +70,8 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
             // subcatch[ksub].chms[STREAM].tot_mol[kspc] = conc_temp * subcatch[ksub].q[step][Q0];
             // 2025-09-26: made Q0 add moles of solute to stream zone instead of replace previous time step's conc/moles
 
-            // if ((step < 3) & (kspc == 1)) {
-            //     printf("step %i: tot mol in stream of kpsc %i BEFORE q0: %f\n", step, kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-            // }
             subcatch[ksub].chms[STREAM].tot_mol[kspc] += conc_temp * subcatch[ksub].q[step][Q0];//-subcatch[ksub].chms[UZ].sec_conc[kssc] * subcatch[ksub].q[step][Q0] * rttbl->conc_contrib[kspc][rttbl->num_stc+kssc];
-            // if ((step < 3) & (kspc == 1)) {
-            //     printf("step %i: tot mol in stream of kpsc %i AFTER q0: %f\n", step, kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-            // }
+
             subcatch[ksub].chms[UZ].tot_conc[kspc] =  subcatch[ksub].chms[UZ].tot_mol[kspc] /
                 (subcatch[ksub].ws[step][UZ] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][PERC]);
             
@@ -87,17 +82,12 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
         for (kspc = 0; kspc < rttbl->num_spc; kspc++)
         {
             // Temporary concentration in UZ
-            
-
+        
             // Q1
             subcatch[ksub].chms[UZ].tot_mol[kspc] -= subcatch[ksub].chms[UZ].tot_conc[kspc] * subcatch[ksub].q[step][Q1];
-        //    if ((step < 3) & (kspc == 1)) {
-        //         printf("step %i: tot mol in stream of kpsc %i BEFORE q1: %f\n", step, kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-        //     }
+
             subcatch[ksub].chms[STREAM].tot_mol[kspc] += subcatch[ksub].chms[UZ].tot_conc[kspc] * subcatch[ksub].q[step][Q1];
-            // if ((step < 3) & (kspc == 1)) {
-            //     printf("step %i: tot mol in stream of kpsc %i AFTER q1: %f\n", step, kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-            // }
+
             // Percolation
             subcatch[ksub].chms[UZ].tot_mol[kspc] -= subcatch[ksub].chms[UZ].tot_conc[kspc] * subcatch[ksub].q[step][PERC];
             subcatch[ksub].chms[LZ].tot_mol[kspc] += subcatch[ksub].chms[UZ].tot_conc[kspc] * subcatch[ksub].q[step][PERC];
@@ -113,7 +103,7 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
                             subcatch[ksub].chms[STREAM].tot_mol[kspc] -= subcatch[ksub].chms[UZ].sec_conc[kssc] * subcatch[ksub].q[step][Q1] * rttbl->conc_contrib[kspc][rttbl->num_stc+kssc];
                             subcatch[ksub].chms[UZ].tot_mol[kspc] += subcatch[ksub].chms[UZ].sec_conc[kssc] * subcatch[ksub].q[step][PERC] * rttbl->conc_contrib[kspc][rttbl->num_stc+kssc];
                             subcatch[ksub].chms[LZ].tot_mol[kspc] -= subcatch[ksub].chms[UZ].sec_conc[kssc] * subcatch[ksub].q[step][PERC] * rttbl->conc_contrib[kspc][rttbl->num_stc+kssc];
-                            //biort_printf(VL_NORMAL, "Working\n");
+
                         }
                     
                 }   
@@ -131,13 +121,9 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
         {
             // Q2
             subcatch[ksub].chms[LZ].tot_mol[kspc] -= subcatch[ksub].chms[LZ].tot_conc[kspc] * subcatch[ksub].q[step][Q2];
-            // if ((step < 3 ) & (kspc == 1)) {
-            //     printf("step %i: tot mol in stream of kpsc %i BEFORE q2: %f\n", step, kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-            // }
+
             subcatch[ksub].chms[STREAM].tot_mol[kspc] += subcatch[ksub].chms[LZ].tot_conc[kspc] * subcatch[ksub].q[step][Q2];
-            // if ((step < 3) & (kspc == 1)) {
-            //     printf("step %i: tot mol in stream of kpsc %i AFTER q2: %f\n", step, kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-            // }
+
             if (chemtbl[kspc].mtype == MIXED_MA)
             {
                 for (kssc = 0; kssc < rttbl->num_ssc; kssc++)
@@ -171,21 +157,10 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
             
             // added 2025-09-26: Calculating stream concentrations including stream passive water storage and solutes in
             // hyporheic zone
-            
-            // should be  0.000011
-            subcatch[ksub].chms[STREAM].tot_conc[kspc] = subcatch[ksub].chms[STREAM].tot_mol[kspc] / 
-             (subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2] + subcatch[ksub].res_stream);
-            // printf("Stream conc at step %i for %i is: %f\n", step, kspc,subcatch[ksub].chms[STREAM].tot_conc[kspc] );
-          
+            subcatch[ksub].chms[STREAM].tot_conc[kspc] = 
+               (subcatch[ksub].ws[step][STREAM]  > 0.0) ?
+               subcatch[ksub].chms[STREAM].tot_mol[kspc] / subcatch[ksub].ws[step][STREAM] : ZERO_CONC;
 
-
-
-            
-            //subcatch[ksub].chms[STREAM].tot_conc[kspc] =
-              //  (subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2] > 0.0) ?
-            //    (subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].q[step][Q0] +  subcatch[ksub].chms[UZ].tot_conc[kspc] * subcatch[ksub].q[step][Q1] + subcatch[ksub].chms[LZ].tot_conc[kspc] * subcatch[ksub].q[step][Q2]) / (subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2]) : ZERO_CONC;
-  
-            
         }
     }
 }
@@ -206,11 +181,8 @@ void UpdatePrimConc(int step, int nsub, const rttbl_struct *rttbl, const ctrl_st
                 subcatch[ksub].chms[UZ].prim_conc[kspc] = subcatch[ksub].chms[UZ].tot_conc[kspc];
                 subcatch[ksub].chms[LZ].prim_conc[kspc] = subcatch[ksub].chms[LZ].tot_conc[kspc];
             }
-            
-            
             subcatch[ksub].chms[STREAM].prim_conc[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
-            // printf("Stream orim conc at step %i for %i is: %f\n", step, kspc,subcatch[ksub].chms[STREAM].prim_conc[kspc] );
-          
+
         }
     }
 }
