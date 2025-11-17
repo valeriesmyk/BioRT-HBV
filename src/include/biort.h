@@ -161,6 +161,11 @@ typedef struct kintbl_struct
     double          atmos_conc;             // atmospheric concentration of the mineral, if it is a gas
     double          D_soil;                 // diffusion coefficient in soil, if it is a gas
     double          k_stream;               // diffusion coefficient in stream, if it is a gas
+    double          q10;                    // Q10 factor (-)
+    double          sw_thld;                // threshold in soil moisture function (-)
+    double          sw_exp;                 // exponent in soil moisture function (-)
+
+
 
 } kintbl_struct;
 
@@ -233,11 +238,12 @@ void            CopyConstSubcatchProp(int, const subcatch_struct [], subcatch_st
 void            CopyInitChemSubcatch(int, rttbl_struct *, const subcatch_struct [], subcatch_struct []);
 int             CountLeapYears(int, int);
 int             FindChem(const char [], int, const chemtbl_struct[]);
+int             FindGas(const char []);
 void            FreeStruct(int, int, double *[], subcatch_struct []);
 int             GetDifference(int, int);
 void            InitChem(const char [], int, const calib_struct *, const ctrl_struct *, chemtbl_struct [],
     kintbl_struct [], rttbl_struct *, subcatch_struct []);
-void            InitChemState(double, double, const chemtbl_struct [], const rttbl_struct *, const ctrl_struct *,
+void            InitChemState(double, double, double, const chemtbl_struct [], const rttbl_struct *, const ctrl_struct *,
     chmstate_struct *);
 void            Lookup(FILE *, const calib_struct *, chemtbl_struct [], kintbl_struct [], rttbl_struct *, subcatch_struct []);
 int             MatchWrappedKey(const char [], const char []);
