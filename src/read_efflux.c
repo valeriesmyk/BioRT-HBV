@@ -23,10 +23,8 @@ void ReadEfflux(const char dir[], int nsub, subcatch_struct sub[], rttbl_struct 
         sscanf(cmdstr, "%s", temp_str);
 
         for (int j = 0; j < rttbl->num_min; j++) {
-            char *gas1 = strstr(chemtbl[j + rttbl->num_stc - rttbl->num_min].name, temp_str);
-
-            if (gas1 != NULL) {
-                if (sscanf(cmdstr, "%*s %*s %lf %*s %lf %*s %lf", &kintbl[j].atmos_conc, &kintbl[j].D_soil, &kintbl[j].k_stream ) != 3)
+            if (strstr(chemtbl[j + rttbl->num_stc - rttbl->num_min].name, temp_str) != NULL) {
+                if (sscanf(cmdstr, "%*s %*s %lf %*s %lf %*s %lf", &kintbl[j].atmos_conc, &kintbl[j].D_soil, &kintbl[j].k_stream, &kintbl[j].q10, &kintbl[j].sw_thld, &kintbl[j].sw_exp ) != 3)
                 {
                     biort_printf(VL_ERROR, "Error reading gas information in %s near Line %d.\n", fn, lno);
                     exit(EXIT_FAILURE);
