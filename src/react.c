@@ -32,8 +32,7 @@ void SurfaceReaction(int kstep, int nsub,int ctrl_sfreaction, double stepsize, c
             depth=subcatch[ksub].d_surface;//subcatch[ksub].ws[kstep][SURFACE];
             satn= subcatch[ksub].ws[kstep][SURFACE] / (porosity*depth); // updated 2025-10-22, previously 1.
             Zw=0;
-            // printf("beginning sf reaction Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
-            
+
             
             
             for (kspc = 0; kspc < MAXSPS; kspc++)
@@ -60,12 +59,10 @@ void SurfaceReaction(int kstep, int nsub,int ctrl_sfreaction, double stepsize, c
             {
                 subcatch[ksub].chms[STREAM].tot_mol[kspc] += subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].q[kstep][Q0];
                 subcatch[ksub].chms[SURFACE].tot_mol[kspc] = 0.0;
-                // subcatch[ksub].chms[STREAM].tot_conc[kspc] =
-                //     (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2] > 0.0) ?
-                //     subcatch[ksub].chms[STREAM].tot_mol[kspc] /
-                //     (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) : ZERO_CONC;
-                subcatch[ksub].chms[STREAM].tot_conc[kspc] = subcatch[ksub].chms[STREAM].tot_mol[kspc] /
-                    (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2] + subcatch[ksub].res_stream);
+                subcatch[ksub].chms[STREAM].tot_conc[kspc] =
+                    (subcatch[ksub].ws[kstep][STREAM] > 0.0) ?
+                    subcatch[ksub].chms[STREAM].tot_mol[kspc] /
+                    (subcatch[ksub].ws[kstep][STREAM] > 0.0) : ZERO_CONC;
 
             }
         } else
@@ -93,19 +90,16 @@ void StreamReaction(int kstep, int nsub,int ctrl_streamreaction, double stepsize
     double          porosity;
     double          Zw;
     
-    // initial modifications made, double check that they are correct!
     for (ksub = 0; ksub < nsub; ksub++)
     {
         
-        if (ctrl_streamreaction == 1)
+        if ((subcatch[ksub].ws[kstep][STREAM] > 0.0) & (ctrl_streamreaction == 1))
         {
-            // printf("\n________________________STREAM REACTIONS BLOCK_______________________\n");
-            
-            
+
             temp = subcatch[ksub].tmp[kstep];
             porosity=1.0;
             depth=subcatch[ksub].d_stream;
-            satn= subcatch[ksub].ws[kstep][STREAM] / depth; 
+            satn= subcatch[ksub].ws[kstep][STREAM] / (porosity * depth); 
             Zw=0;
 
             
@@ -114,34 +108,11 @@ void StreamReaction(int kstep, int nsub,int ctrl_streamreaction, double stepsize
                 subcatch[ksub].react_rate[STREAM][kspc] = BADVAL;   // Set reaction rate to -999
             }
 
-            // for (kspc = 0; kspc < rttbl->num_min; kspc++)
-            // {
-            //     printf("Name: %s\n", chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name);
-            //     printf("    kspc %i: Total moles before stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: Total conc before stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: Primary conc before stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].prim_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: React rate before reaction block: %f\n", kspc, subcatch[ksub].react_rate[STREAM][kspc]);
 
-            // }
-            
             substep = ReactControl(chemtbl, kintbl, rttbl, stepsize, porosity, depth, satn, temp, Zw,
                     subcatch[ksub].react_rate[STREAM], &subcatch[ksub].chms[STREAM]);
 
             
-            // for (int kspc = 0; kspc < rttbl->num_stc; kspc++)
-            // {
-            //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
-            //     if ((result1 != NULL) & (kstep < 5)) {
-            //         printf("Post reactcontrol:\n");
-            //         printf("    Name: %s\n", chemtbl[kspc].name);
-            //         printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //         printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-            //     }
-            // }
-
-            
-
             if (substep < 0.0)
             {
                 biort_printf(VL_NORMAL, "%f %s zone reaction failed with a substep of %.1lf s.\n",
@@ -153,48 +124,7 @@ void StreamReaction(int kstep, int nsub,int ctrl_streamreaction, double stepsize
                         steps[kstep], "STREAM", substep);
             }
 
-            // for (kspc = 0; kspc < rttbl->num_min; kspc++)
-            // {
-            //     printf("Name: %s\n", chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name);
-            //     printf("    kspc %i: Total moles after stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: Total conc after stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: Primary conc after stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].prim_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: React rate after reaction block: %f\n", kspc, subcatch[ksub].react_rate[STREAM][kspc]);
 
-            // }
-            
-            for (kspc = 0; kspc < rttbl->num_spc; kspc++)
-            {
-                
-                subcatch[ksub].chms[STREAM].tot_conc[kspc] = subcatch[ksub].chms[STREAM].tot_mol[kspc] /
-                    (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2] + subcatch[ksub].res_stream);
-
-                
-            }
-
-            // printf("Post updating total concentration:\n");
-            // for (int kspc = 0; kspc < rttbl->num_stc; kspc++)
-            // {
-            //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
-            //     if (result1 != NULL) {
-            //         printf("Name: %s\n", chemtbl[kspc].name);
-            //         printf("    Step %i tot conc stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //         printf("    Step %i prim conc stream: %f\n", kstep, subcatch[0].chms[STREAM].prim_conc[kspc]);
-            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch[0].chms[STREAM].tot_mol[kspc]);
-            //     }
-            // }
-
-
-            // for (kspc = 0; kspc < rttbl->num_min; kspc++)
-            // {
-            //     printf("Name: %s\n", chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name);
-            //     printf("\n    kspc %i: Total moles after updating conc: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: Total conc  after updating conc: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: Primary conc  after updating conc: %f\n", kspc, subcatch[ksub].chms[STREAM].prim_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-            //     printf("    kspc %i: React rate after updating conc: %f\n", kspc, subcatch[ksub].react_rate[STREAM][kspc + rttbl->num_stc - rttbl->num_min]);
-
-            // }
-            // printf("_____________END OF STREAM REACTIONS BLOCK________________________\n");
         } else {
             for (kspc = 0; kspc < MAXSPS; kspc++)
             {
@@ -204,22 +134,8 @@ void StreamReaction(int kstep, int nsub,int ctrl_streamreaction, double stepsize
         }
         for (kspc = 0; kspc < rttbl->num_spc; kspc++)
         {
-            // printf("_____Now fixing stream concentrations by removing moles in streamflow...____\n");
-            // if ((kspc == 1) & (print)) {
-            //     printf("kspc %i: Total moles after rxn after fixing conc: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-            //     printf("kspc %i: Total conc after rxn after fixing conc: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc]);
-            //     printf("kspc %i: Primary conc after rxn after fixing conc: %f\n", kspc, subcatch[ksub].chms[STREAM].prim_conc[kspc]);
-            //     printf("kspc %i: Total streamflow: %f\n", kspc, (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]));
-            //     printf("kspc %i: Passive water storage: %f\n", kspc, subcatch[ksub].res_stream);
-            //     printf("kspc %i: Total moles in streamflow: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc] * (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]));
-                
-            // }
+            // Transport of moles out of system with streamflow, leaving only stream passive water storage behind
             subcatch[ksub].chms[STREAM].tot_mol[kspc] -= subcatch[ksub].chms[STREAM].tot_conc[kspc] * (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) ;
-            // if ((kspc == 1) & (print)) {
-            //     printf("kspc %i: Total moles after streamflow exits: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc]);
-            
-            // }
-            // printf("_____Done fixing...____\n");
             
         }
         
@@ -231,86 +147,81 @@ void StreamReaction(int kstep, int nsub,int ctrl_streamreaction, double stepsize
 void Diffusion(const char dir[], int kstep, int nsub,int ctrl_soil_diffusion, int ctrl_stream_diffusion, double stepsize, const double steps[], const chemtbl_struct chemtbl[],
     const kintbl_struct kintbl[], const rttbl_struct *rttbl, subcatch_struct subcatch[])
 {
-    // double D_soil; 
-    // double k_stream;
+
     int i;
+    double satn;
+    double atmospheric_pressure =  1.013e5; // pascals
+    double soil_pressure =  1.01325e5; // pascals (approximately atmospheric pressure)
+    double R = 8.314; // J/mol*K
+    double atmos_T;// Kelvin
+    double soil_T  = 283.15; // Kelvin
+    double mineral_volume_fraction; // m3 mineral / m3 porous media
+    double soil_conc; // mol / m3 air
+    double atmos_conc; // mol / m3 air
+    double diffusion_rate;
+    double K_H = 3.4e-4;  // mol/m3*Pa
+    double T_dependence;
+    double Sw_dependence;
+    char aqueousString[50];
+
 
     for (int ksub = 0; ksub < nsub; ksub++) {
         if (ctrl_soil_diffusion == 1) {
 
             for (i = 0; i < rttbl->num_min; i++)
             {
- 
-                char *gas1 = strstr(chemtbl[i + rttbl->num_stc - rttbl->num_min].name, "(*g)");
-                char *gas2 = strstr(chemtbl[i + rttbl->num_stc - rttbl->num_min].name, "(g)");
-                if ( (gas1 != NULL) | (gas2 != NULL) ){
-                    // printf("\n____________________SOIL DIFFUSION BLOCK_______________\n");
-                    // double atmos_conc = 0.000427 ;
+                if (FindGas(chemtbl[i + rttbl->num_stc - rttbl->num_min].name) > 0) {
+                    satn = subcatch[ksub].ws[kstep][UZ] / (subcatch[ksub].d_uz * subcatch[ksub].porosity_uz); // water saturation 
+                    atmos_T =  subcatch[ksub].tmp[kstep]; // current atmospheric temperature, C
+                    T_dependence = SoilTempFactor(kintbl[i].q10, atmos_T); // Q10 temperature dependence
+                    Sw_dependence = SoilMoistFactor(satn, kintbl[i].sw_thld, kintbl[i].sw_exp); // Soil saturation dependency
                     
-                    // double soil_conc = (subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]*chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000) * 1e6;
-                    printf("volume fraction: %f\n", subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]*chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000);
-                    printf("Soil conc: %f\n", soil_conc);
-                    printf("Atmos conc: %f\n",  kintbl[i].atmos_conc);
-                    printf("Before: %s\n", chemtbl[i + rttbl->num_stc - rttbl->num_min].name);
-                    printf("total conc %f\n", subcatch[ksub].chms[UZ].tot_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    printf("primary conc %f\n", subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    printf("tot mol %f\n\n", subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min]);
-                    printf("Diffused out: %f\n",  kintbl[i].D_soil *(soil_conc - kintbl[i].atmos_conc));
+                    mineral_volume_fraction = subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]*chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000;
+                    // volume fraction (m3 gas/mineral / m3 porous media) / porosity / water saturation = volume fraction (m3 gas/mineral / m3 air)                 
+                    soil_conc = (((mineral_volume_fraction / subcatch[ksub].porosity_uz) / satn)  * soil_pressure ) / (R*soil_T);  // mol / m3
+                    // convert temperature to Kelvin
+                    atmos_conc = ((kintbl[i].atmos_conc / 1e6) * atmospheric_pressure ) / (R*(atmos_T+ + 273.15)); // mol / m3
 
-                    double atmospheric_pressure = 1.013 * 10e5; // Pascals
-                    double soil_pressure = atmospheric_pressure; // check
-                    double R = 8.314; // J/mol*K
-                    double atmos_T =  subcatch[ksub].tmp[kstep] + 273.15;// Kelvin
-                    double soil_T = 283.15; // Kelvin
+                    // Fick's Law of diffusion : rate of diffusion = D (diffusion coefficient) * (dC / dz) , dz calibrated with D_soil as lumped/effective parameter
+                    diffusion_rate = kintbl[i].D_soil * (soil_conc - atmos_conc) * T_dependence * Sw_dependence;
+                    // number of moles lost = diffusion rate * 1 m2 (implicit) * number of seconds in time step
+                    subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min] -= diffusion_rate * stepsize;
+                    //updating new concentration - CHECK with LILI
+                    subcatch[ksub].chms[UZ].tot_conc[i + rttbl->num_stc - rttbl->num_min] = subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min] / subcatch[ksub].d_uz;
                     
-                    double soil_conc = ((subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]*chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000) * atmospheric_pressure ) / (R*soil_T);
-                    double atmos_conc = ((kintbl[i].atmos_conc / 1e6) * atmospheric_pressure ) / (R*atmos_T);
-
-
-                    subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min] -= kintbl[i].D_soil *(soil_conc - atmos_conc)* stepsize;
-                    
-                    printf("After: %s\n", chemtbl[i + rttbl->num_stc - rttbl->num_min].name);
-                    printf("total conc %f\n", subcatch[ksub].chms[UZ].tot_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    printf("primary conc %f\n", subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    printf("tot mol %f\n", subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min]);
-                    printf("____________________END SOIL DIFFUSION BLOCK_______________\n");
                 }
             }
         }
 
-        if (ctrl_soil_diffusion == 1) {
+        if (ctrl_stream_diffusion == 1) {
             for (i = 0; i < rttbl->num_min; i++)
             {
- 
-                char *gas1 = strstr(chemtbl[i + rttbl->num_stc - rttbl->num_min].name, "(*g)");
-                char *gas2 = strstr(chemtbl[i + rttbl->num_stc - rttbl->num_min].name, "(g)");
-                if ( (gas1 != NULL) | (gas2 != NULL) ){
-                    // printf("\n____________________SOIL DIFFUSION BLOCK_______________\n");
-                    // double atmos_conc = 0.000427 ;
-                    // printf("volume fraction: %f\n", subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]*chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000);
-                    // printf("Soil conc: %f\n", soil_conc);
-                    // printf("Atmos conc: %f\n",  kintbl[i].atmos_conc);
-                    // printf("Before: %s\n", chemtbl[i + rttbl->num_stc - rttbl->num_min].name);
-                    // printf("total conc %f\n", subcatch[ksub].chms[UZ].tot_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    // printf("primary conc %f\n", subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    // printf("tot mol %f\n\n", subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min]);
-                    // printf("Diffused out: %f\n",  kintbl[i].D_soil *(soil_conc - kintbl[i].atmos_conc));
-                    // atmos_conc 
-                    double atmospheric_pressure = 1.013 * 10e5; // Pascals
-                    double soil_pressure = atmospheric_pressure; // check
-                    double R = 8.314; // J/mol*K
-                    double atmos_T =  subcatch[ksub].tmp[kstep] + 273.15;// Kelvin
-                    double soil_T = 283.15; // Kelvin
-                    double stream_conc = ((subcatch[ksub].chms[STREAM].prim_conc[i + rttbl->num_stc - rttbl->num_min]*chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000) * atmospheric_pressure ) / (R*soil_T);
-                    double atmos_conc = (kintbl[i].atmos_conc * atmospheric_pressure ) / (R*atmos_T);
+                if (FindGas(chemtbl[i + rttbl->num_stc - rttbl->num_min].name) > 0) {
 
-                    subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min] -= kintbl[i].k_stream *(stream_conc - atmos_conc)* stepsize;
+                    atmos_T =  subcatch[ksub].tmp[kstep]; // current atmospheric temperature, C
+                    T_dependence = SoilTempFactor(kintbl[i].q10, atmos_T); // temperature dependenc
+
+                    // copy gas name to aqueousString without (g) identifier
+                    strncpy(aqueousString, chemtbl[i + rttbl->num_stc - rttbl->num_min].name + 1, strlen(chemtbl[i + rttbl->num_stc - rttbl->num_min].name) - FindGas(chemtbl[i + rttbl->num_stc - rttbl->num_min].name));
+        
+                    // concatenated (aq) to end of generic gas name
+                    strcat(aqueousString, "(aq)"); 
+                    // find position of aqueous equivalent of gas in chemtbl and extract concentration
+                    // convert to mol/m3 from mol/L
+                    soil_conc = subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] * 1000;
+
+                    // convert to units of mol/m3 of CO2(aq) from pCO2 in atmosphere using Henry's Law constant
+                    atmos_conc = ((kintbl[i].atmos_conc / 1e6) * atmospheric_pressure ) * K_H;
+
+                    // no soil moisture dependence in the stream
+                    diffusion_rate = kintbl[i].k_stream * (soil_conc - atmos_conc) * T_dependence;
+                    // number of moles lost = diffusion rate * 1 m2 (implicit) * number of seconds in time step
+                    // printf("Moles lost: %f\n", diffusion_rate * stepsize);
+                    subcatch[ksub].chms[STREAM].tot_mol[i + rttbl->num_stc - rttbl->num_min] -= diffusion_rate * stepsize;
+                    //updating new concentration - CHECK with LILI
+                    // subcatch[ksub].chms[STREAM].tot_conc[i + rttbl->num_stc - rttbl->num_min] = subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min] / subcatch[ksub].d_uz;
                     
-                    // printf("After: %s\n", chemtbl[i + rttbl->num_stc - rttbl->num_min].name);
-                    // printf("total conc %f\n", subcatch[ksub].chms[UZ].tot_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    // printf("primary conc %f\n", subcatch[ksub].chms[UZ].prim_conc[i + rttbl->num_stc - rttbl->num_min]);
-                    // printf("tot mol %f\n", subcatch[ksub].chms[UZ].tot_mol[i + rttbl->num_stc - rttbl->num_min]);
-                    // printf("____________________END SOIL DIFFUSION BLOCK_______________\n");
+                
                 }
             }
         }
@@ -342,18 +253,7 @@ void Reaction(int kstep, int nsub, double stepsize, const double steps[], const 
 
         for (kzone = UZ; kzone < UZ + NZONES; kzone++)   // 2021-05-14
         {
-            // printf("    Zone: %i\n", kzone);
-            // for (kspc = 0; kspc < MAXSPS; kspc++)
-            // {
-            //     if (kspc == 1) {
-            //     printf("\n    kspc %i: Total moles in zone %i before reactions: %f\n", kspc, kzone, subcatch[ksub].chms[kzone].tot_mol[kspc]);
-            //     printf("    kspc %i: Total conc in zone %i before reactions: %f\n", kspc, kzone, subcatch[ksub].chms[kzone].tot_conc[kspc]);
-            //     printf("    kspc %i: Primary conc in zone %i before reactions: %f\n", kspc, kzone, subcatch[ksub].chms[kzone].prim_conc[kspc]);
-            //     printf("    kspc %i: React rate in zone %i before reaction block: %f\n", kspc, kzone, subcatch[ksub].react_rate[kzone][kspc]);
-            
-            //     }
-            // }
-            // printf("\n");
+ 
             switch (kzone)
             {
                 //case SURFACE:   // 2021-05-14
@@ -384,6 +284,18 @@ void Reaction(int kstep, int nsub, double stepsize, const double steps[], const 
 
             //biort_printf(VL_NORMAL, "%d %d %s zone reaction has saturation of %.1lf s.\n",
             //              steps[kstep],kzone, satn);
+            
+            // for (kspc = 0; kspc <rttbl->num_min; kspc++)
+            // {
+            //     char *gas1 = strstr(chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name, "(*g)");
+            //     char *gas2 = strstr(chemtbl[kspc  + rttbl->num_stc - rttbl->num_min].name, "(g)");
+            //     if (( (gas1 != NULL) | (gas2 != NULL) ) & (kzone == 2)){
+            //         printf("Pre react control: zone: %i \n", kzone);
+            //         printf("Name: %s\n", chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name);
+            //         printf("Total moles: %f\n", subcatch[ksub].chms[kzone].tot_mol[kspc + rttbl->num_stc - rttbl->num_min]); 
+            //         printf("Total conc: %f\n", subcatch[ksub].chms[kzone].tot_conc[kspc + rttbl->num_stc - rttbl->num_min]); 
+            //     }
+            // }
 
             if (satn > 1.0E-2)
             {
@@ -414,17 +326,18 @@ void Reaction(int kstep, int nsub, double stepsize, const double steps[], const 
                     }
                 }
             }
-
-            // for (kspc = 0; kspc < MAXSPS; kspc++)
+            // for (kspc = 0; kspc <rttbl->num_spc; kspc++)
             // {
-            //     if (kspc == 1) {
-            //     printf("\n    kspc %i: Total moles in zone %i after reactions: %f\n", kspc, kzone, subcatch[ksub].chms[kzone].tot_mol[kspc]);
-            //     printf("    kspc %i: Total conc in zone %i after reactions: %f\n", kspc, kzone, subcatch[ksub].chms[kzone].tot_conc[kspc]);
-            //     printf("    kspc %i: Primary conc in zone %i after reactions: %f\n", kspc, kzone, subcatch[ksub].chms[kzone].prim_conc[kspc]);
-            //     printf("    kspc %i: React rate in zone %i after reaction block: %f\n", kspc, kzone, subcatch[ksub].react_rate[kzone][kspc]);
-            
+            //     char *gas1 = strstr(chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name, "(*g)");
+            //     char *gas2 = strstr(chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name, "(g)");
+            //     if (( (gas1 != NULL) | (gas2 != NULL) ) & (kzone == 2)){
+            //         printf("Post react control: zone: %i \n", kzone);
+            //         printf("Name: %s\n", chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name);
+            //         printf("Total moles: %f\n", subcatch[ksub].chms[kzone].tot_mol[kspc + rttbl->num_stc - rttbl->num_min]); 
+            //         printf("Total conc: %f\n\n", subcatch[ksub].chms[kzone].tot_conc[kspc + rttbl->num_stc - rttbl->num_min]); 
             //     }
             // }
+
         }
     }
 }
@@ -886,20 +799,8 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
     double          substep;
     double          step_counter = 0.0;
     double          conc0[MAXSPS];
-    // printf("BEGINNING REACT CONTROL Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
-    // Copy initial mineral concentration to array
-    // printf("Before SolveReact():\n");
-    // for (kspc = 0; kspc < MAXSPS; kspc++)
-    // {
-    //     if (kspc == 1) {
-    //     printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-    //     printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-    //     printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-    //     printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
-    
-    //     }
-    // }
-    
+
+
     for (kspc = 0; kspc < rttbl->num_min; kspc++)
     {
         conc0[kspc] = chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min];
@@ -922,89 +823,40 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
             substep *= 0.5;
         }
     }
-    // printf("After SolveReact():\n");
-    // for (kspc = 0; kspc < MAXSPS; kspc++)
-    // {
-    //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
-    //     if (result1 != NULL) {
-    //         printf("    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-    //         printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-    //         printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-    //         printf("    Volume: %f\n", chms->tot_mol[kspc] / chms->prim_conc[kspc]);
-    //     }
-    // }
+    // printf()
+
+
 
     if (roundi(step_counter) != roundi(stepsize))   // Reactions fail
     {
-        // printf("Reactions failed!\n");
+
         return -substep;
     }
     else    // Reactions succeed
     {
-        // printf("Reactions succeeded!\n");
-        // for (kspc = 0; kspc < MAXSPS; kspc++)
-        // {
-        //     if (kspc == 1) {
-        //     printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-        //     printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-        //     printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-        //     printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
-        
-        //     }
-        // }
+
         for (kspc = 0; kspc < rttbl->num_min; kspc++)
         {
             // Calculate reaction rate (mole/m2-pm/day) = mol/L-pm/day * mm of depth   * (1m/1000mm) * (1000L/1m3)
             react_rate[kspc] =
                 (chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min] - conc0[kspc]) * depth;
-            // printf("Tot conc=%f, conc0 = %f, depth = %f\n", chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min],conc0[kspc], depth );
-            // printf("Subtract: %f\n", (chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min] - conc0[kspc]));
-            // printf("React rate for species %i is %f\n", kspc, react_rate[kspc]);
-            
+           
         }
 
-        // for (kspc = 0; kspc < rttbl->num_min; kspc++)
-        //     {
-        //         printf("    (in reactcontrol) Name: %s\n", chemtbl[kspc + rttbl->num_stc - rttbl->num_min].name);
-        //         printf("    (in reactcontrol) kspc %i: Total moles after stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_mol[kspc + rttbl->num_stc - rttbl->num_min]);
-        //         printf("    (in reactcontrol) kspc %i: Total conc after stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].tot_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-        //         printf("    (in reactcontrol) kspc %i: Primary conc after stream reactions: %f\n", kspc, subcatch[ksub].chms[STREAM].prim_conc[kspc + rttbl->num_stc - rttbl->num_min]);
-        //         printf("    (in reactcontrol) kspc %i: React rate after reaction block: %f\n", kspc, subcatch[ksub].react_rate[STREAM][kspc + rttbl->num_stc - rttbl->num_min]);
 
-        //     }
 
         for (kspc = 0; kspc <rttbl->num_spc; kspc++)
         {
 
-            // printf("Temp: %f, porosity: %f, depth: %f, satn: %f\n", temp, porosity, depth, satn);
-            // printf("porosity * satn * depth: %f\n", porosity * satn * depth); 
-            // printf("kspc %i: Total mol / total conc = volume = %f\n", kspc, chms->tot_mol[kspc] / chms->tot_conc[kspc] );
             chms->tot_mol[kspc] = chms->tot_conc[kspc] * porosity * satn * depth; // tot_mol (moles-mm of water/L water ) =tot_conc (mol/L water) * satn * porosity * depth
         }
-        // printf("After updating number of moles in ReactControl\n");
-        // for (kspc = 0; kspc < MAXSPS; kspc++)
-        // {
-        //     if (kspc == 1) {
-        //     printf("\n    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-        //     printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-        //     printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-        //     printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
-        
-        //     }
-        // }
 
-        // printf("After updating tot mol():\n");
-        // for (kspc = 0; kspc < MAXSPS; kspc++)
-        // {
-        //     char *result1 = strstr(chemtbl[kspc].name, "Ca++");
-        //     if (result1 != NULL) {
-        //         printf("    kspc %i: Total moles: %f\n", kspc, chms->tot_mol[kspc]);
-        //         printf("    kspc %i: Total conc: %f\n", kspc, chms->tot_conc[kspc]);
-        //         printf("    kspc %i: Primary conc: %f\n", kspc, chms->prim_conc[kspc]);
-        //         // printf("    kspc %i: React rate: %f\n", kspc, react_rate[kspc]);
-        //     }
-        // }
+        // added 2025-11-12: Updating number of moles of mineral by multiply concentration * depth of zone
+        for (kspc = 0; kspc <rttbl->num_min; kspc++)
+        {
 
+            chms->tot_mol[kspc + rttbl->num_stc - rttbl->num_min] = chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min] * depth; // tot_mol (moles-mm of water/L water ) =tot_conc (mol/L water) * satn * porosity * depth
+        }
 
         if (roundi(substep) != roundi(stepsize))
         {
@@ -1014,6 +866,7 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
         {
             return 0;
         }
+        
     }
 
     
@@ -1037,5 +890,3 @@ double WTDepthFactor(double Zw, double n_alpha){
     fzw     =   (n_alpha==0) ? 1 : exp(-fabs(n_alpha)*pow(Zw,n_alpha/fabs(n_alpha)));
     return    fzw;
 }
-
-//   0.001840
