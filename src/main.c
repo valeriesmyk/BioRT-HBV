@@ -54,11 +54,9 @@ int main(int argc, char *argv[])
         ReadEfflux(dir, nsub, subcatch, &rttbl, chemtbl, kintbl);
     }
 
-    
 
     // Read time-series precipitation chemistry if defined in chem.txt  2021-05-20
     if (ctrl.precipchem == 1) {
-        //printf("read in time-series precipitation %d", ctrl.precipchem);
         ReadPrecipChem(dir, nsub, ctrl.step_size, &nsteps, &steps, subcatch, rttbl.num_stc, chemtbl, 0);
     }
 
@@ -104,8 +102,6 @@ int main(int argc, char *argv[])
             // not edited yet
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
             
-
-
             // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
             UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch);
@@ -117,7 +113,6 @@ int main(int argc, char *argv[])
             Diffusion(dir, kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
             
             
-
             StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch);
             // printf("Before printing: \n");
             // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
@@ -173,15 +168,16 @@ int main(int argc, char *argv[])
             // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
             UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch_numexp);
-            
-            StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
-            
+
             // 2025-10-08
             StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp); 
             
             Diffusion(dir, kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
             
-
+            
+            StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
+            
+            
            
             PrintDailyResults(fp, ctrl.transpt, steps_numexp[kstep], nsub, &rttbl, subcatch_numexp);
 
