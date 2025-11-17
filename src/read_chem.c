@@ -421,3 +421,20 @@ int FindChem(const char chemn[MAXSTRING], int nsps, const chemtbl_struct  chemtb
 
     return ind;
 }
+
+int FindGas(const char chemn[MAXSTRING])
+{
+
+    char *gas1;
+    char *gas2;
+
+    gas1 = strstr(chemn, "(*g)");
+    gas2 = strstr(chemn, "(g)");
+    if  (gas1 != NULL) {
+        return 6;
+    } else if (gas2 != NULL) {
+        return 5;
+    } else {
+        return -1;
+    }
+}
