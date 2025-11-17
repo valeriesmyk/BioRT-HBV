@@ -128,7 +128,6 @@ void StreamReaction(int kstep, int nsub,int ctrl_streamreaction, double stepsize
         } else {
             for (kspc = 0; kspc < MAXSPS; kspc++)
             {
-                // printf("Here\n");
                 subcatch[ksub].react_rate[STREAM][kspc] = ZERO_CONC;   // Set reaction rate to 0
             }
         }
@@ -823,18 +822,15 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
             substep *= 0.5;
         }
     }
-    // printf()
 
 
 
     if (roundi(step_counter) != roundi(stepsize))   // Reactions fail
     {
-
         return -substep;
     }
     else    // Reactions succeed
     {
-
         for (kspc = 0; kspc < rttbl->num_min; kspc++)
         {
             // Calculate reaction rate (mole/m2-pm/day) = mol/L-pm/day * mm of depth   * (1m/1000mm) * (1000L/1m3)
@@ -854,8 +850,8 @@ double ReactControl(const chemtbl_struct chemtbl[], const kintbl_struct kintbl[]
         // added 2025-11-12: Updating number of moles of mineral by multiply concentration * depth of zone
         for (kspc = 0; kspc <rttbl->num_min; kspc++)
         {
-
-            chms->tot_mol[kspc + rttbl->num_stc - rttbl->num_min] = chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min] * depth; // tot_mol (moles-mm of water/L water ) =tot_conc (mol/L water) * satn * porosity * depth
+            // tot_mol (moles-mm of water/L water ) =tot_conc (mol/L porous media) *  depth
+            chms->tot_mol[kspc + rttbl->num_stc - rttbl->num_min] = chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min] * depth; 
         }
 
         if (roundi(substep) != roundi(stepsize))
