@@ -1,6 +1,6 @@
 #include "biort.h"
 
-void CopyConstSubcatchProp(int nsub, const subcatch_struct subcatch[], subcatch_struct subcatch_numexp[])
+void CopyConstSubcatchProp(const subcatch_struct subcatch[], subcatch_struct subcatch_numexp[])
 {
     subcatch_numexp[0].k1 = subcatch[0].k1;
     subcatch_numexp[0].k2 = subcatch[0].k2;
@@ -10,9 +10,9 @@ void CopyConstSubcatchProp(int nsub, const subcatch_struct subcatch[], subcatch_
     subcatch_numexp[0].sfcf = subcatch[0].sfcf;
     subcatch_numexp[0].porosity_uz = subcatch[0].porosity_uz;
     subcatch_numexp[0].porosity_lz = subcatch[0].porosity_lz;
-    // subcatch_numexp[0].porosity_stream = subcatch[0].porosity_stream;
-    // subcatch_numexp[0].porosity_sf = subcatch[0].porosity_sf;
-    subcatch_numexp[0].res_surface = subcatch[0].res_surface;
+    subcatch_numexp[0].porosity_stream = subcatch[0].porosity_stream;
+    subcatch_numexp[0].porosity_sf = subcatch[0].porosity_sf;
+    // subcatch_numexp[0].res_surface = subcatch[0].res_surface;
     subcatch_numexp[0].res_uz = subcatch[0].res_uz;
     subcatch_numexp[0].res_lz = subcatch[0].res_lz;
     subcatch_numexp[0].res_stream = subcatch[0].res_stream;
@@ -95,24 +95,18 @@ void CopyInitChemSubcatch(int nsub, rttbl_struct *rttbl, const subcatch_struct s
             subcatch_numexp[ksub].chms[LZ].sec_conc[kspc] = subcatch[ksub].chms[LZ].sec_conc[kspc];
             subcatch_numexp[ksub].chms[STREAM].sec_conc[kspc] = subcatch[ksub].chms[STREAM].sec_conc[kspc];
         }
-
     }
-
 }
 
-
-//void RunNumExp(int nsteps, int nsub, const chemtbl_struct chemtbl[], const kintbl_struct kintbl[], rttbl_struct *rttbl, const ctrl_struct *ctrl, subcatch_struct subcatch[], FILE *fp)
+// void RunNumExp(int nsteps, int nsub, const chemtbl_struct chemtbl[], const kintbl_struct kintbl[], rttbl_struct *rttbl, const ctrl_struct *ctrl, subcatch_struct subcatch[], FILE *fp)
 //{
-  //  int kstep;
-    //for (kstep = 0; kstep < nsteps; kstep++)
-    //{
+//   int kstep;
+// for (kstep = 0; kstep < nsteps; kstep++)
+//{
 
+// biort_printf(VL_NORMAL, "\n%d.\n",kstep);
+//  Transport and routing
+// Transpt(kstep, nsub, &rttbl, &ctrl, subcatch); //; // 2021-05-20
 
-        //biort_printf(VL_NORMAL, "\n%d.\n",kstep);
-        // Transport and routing
-        //Transpt(kstep, nsub, &rttbl, &ctrl, subcatch); //; // 2021-05-20
-
-
-
-    //}
+//}
 //}
