@@ -1,29 +1,29 @@
 #include "biort.h"
 
-int             verbose_mode;
+int verbose_mode;
 
 int main(int argc, char *argv[])
 {
-    char            dir[MAXSTRING];         // name of input directory
-    char            fn[MAXSTRING];          // name of output file
-    char            timestr[MAXSTRING];     // time stamp
-    int             nsub = 1;               // number of sub-catchments
-    int             nsteps;                 // number of simulation steps
-    double            *steps;                  // simulation steps
-    int             nsteps_numexp;                 // number of simulation steps
-    double            *steps_numexp;                  // simulation steps
-    int             kstep;                  // loop index
-    int             kcycle;                 // loop index
-    time_t          rawtime;
-    struct tm      *timestamp;
-    rttbl_struct    rttbl;
-    chemtbl_struct  chemtbl[MAXSPS];
-    kintbl_struct   kintbl[MAXSPS];
+    char dir[MAXSTRING];     // name of input directory
+    char fn[MAXSTRING];      // name of output file
+    char timestr[MAXSTRING]; // time stamp
+    int nsub = 1;            // number of sub-catchments
+    int nsteps;              // number of simulation steps
+    double *steps;           // simulation steps
+    int nsteps_numexp;       // number of simulation steps
+    double *steps_numexp;    // simulation steps
+    int kstep;               // loop index
+    int kcycle;              // loop index
+    time_t rawtime;
+    struct tm *timestamp;
+    rttbl_struct rttbl;
+    chemtbl_struct chemtbl[MAXSPS];
+    kintbl_struct kintbl[MAXSPS];
     subcatch_struct *subcatch;
     subcatch_struct *subcatch_numexp;
-    calib_struct    calib;
-    ctrl_struct     ctrl;
-    FILE           *fp;
+    calib_struct calib;
+    ctrl_struct ctrl;
+    FILE *fp;
 
     // Read command line arguments
     ParseCmdLineParam(argc, argv, dir);
@@ -37,35 +37,36 @@ int main(int argc, char *argv[])
     calib.ssa = 1.0;
 
     // Read subcatchment soil parameters
-    ReadSoil(dir, nsub, subcatch);
+    ReadSoil(dir, subcatch);
 
     // Read chemistry control file
     ReadChem(dir, &ctrl, &rttbl, chemtbl, kintbl);
 
     // Read chemistry initial conditions
-    ReadCini(dir, nsub, chemtbl, &rttbl, subcatch);
-    
+    ReadCini(dir, chemtbl, &rttbl, subcatch);
+
     // Read HBV simulation steps, water states and fluxes
     ReadHbvParam(dir, nsub, subcatch);
-    ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps, &steps, subcatch, 0);// 
+    ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps, &steps, subcatch, 0); //
 
     // 2025-11-06: reading in diffusion parameters from efflux.txt
-    if ((ctrl.soil_diffusion == 1) | (ctrl.stream_diffusion == 1)) {
-        ReadEfflux(dir, nsub, subcatch, &rttbl, chemtbl, kintbl);
+    if ((ctrl.soil_diffusion == 1) | (ctrl.stream_diffusion == 1))
+    {
+        ReadEfflux(dir, &rttbl, chemtbl, kintbl);
     }
 
-
     // Read time-series precipitation chemistry if defined in chem.txt  2021-05-20
-    if (ctrl.precipchem == 1) {
+    if (ctrl.precipchem == 1)
+    {
         ReadPrecipChem(dir, nsub, ctrl.step_size, &nsteps, &steps, subcatch, rttbl.num_stc, chemtbl, 0);
     }
 
-
-    if (ctrl.precipchem_numexp == 1){
+    if (ctrl.precipchem_numexp == 1)
+    {
         ctrl.recycle = ctrl.recycle - 1;
-        CopyConstSubcatchProp(nsub, subcatch, subcatch_numexp);
-        
-        ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps_numexp,  &steps_numexp, subcatch_numexp, 1);
+        CopyConstSubcatchProp(subcatch, subcatch_numexp);
+
+        ReadHbvResults(dir, nsub, ctrl.step_size, &nsteps_numexp, &steps_numexp, subcatch_numexp, 1);
         ReadPrecipChem(dir, nsub, ctrl.step_size, &nsteps_numexp, &steps_numexp, subcatch_numexp, rttbl.num_stc, chemtbl, 1);
     }
 
@@ -94,42 +95,27 @@ int main(int argc, char *argv[])
         for (kstep = 0; kstep < nsteps; kstep++)
 
         {
-            
             // Transport and routing
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch); // 2021-05-20
-            
-            //if there is Q0 flow, and reaction in surface is activated
-            // not edited yet
-            SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
-            
+
             // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
-            UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch);
-                
-            // 2025-10-08
-            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch); 
-          
-            // 2025-10-15
-            Diffusion(dir, kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
-            
-            
+            UpdatePrimConc(nsub, &rttbl, &ctrl, subcatch);
+
+            Diffusion(kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, chemtbl, kintbl, &rttbl, subcatch);
+
+            // Diffusion change total concentrations. Primary concentrations needs to be updated using total
+            // concentrations
+            // 11-17-25
+            UpdatePrimConc(nsub, &rttbl, &ctrl, subcatch);
+
             StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch);
-            // printf("Before printing: \n");
-            // for (int kspc = 0; kspc < rttbl.num_stc; kspc++)
-            // {
-            //     char *result1 = strstr(chemtbl[kspc].name, "SiO2(aq)");
-            //     if ((result1 != NULL) & (kstep < 5))  {
-            //         printf("Before printing/ post stream speciation: \n");
-            //         printf("    Name: %s\n", chemtbl[kspc].name);
-            //         printf("    Numexp step %i prim conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].prim_conc[kspc]);
-            //         printf("    Numexp step %i tot conc stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_conc[kspc]);
-            //         printf("    Step %i tot mol stream: %f\n", kstep, subcatch_numexp[0].chms[STREAM].tot_mol[kspc]);
-            //     }
-            // }
-            PrintDailyResults(fp, ctrl.transpt, steps[kstep], nsub, &rttbl, subcatch);
 
             if (ctrl.transpt == KIN_REACTION)
             {
+                // if there is Q0 flow, and reaction in surface is activated
+                SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
+
                 // In reaction mode, simulate reaction for soil, and speciation for stream
                 Reaction(kstep, nsub, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
             }
@@ -137,7 +123,11 @@ int main(int argc, char *argv[])
             {
                 Speciation(nsub, chemtbl, &ctrl, &rttbl, subcatch);
             }
-            
+
+            // 2025-10-08
+            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
+
+            PrintDailyResults(fp, ctrl.transpt, steps[kstep], nsub, &rttbl, subcatch);
         }
     }
 
@@ -145,44 +135,40 @@ int main(int argc, char *argv[])
 
     fclose(fp);
 
-    if (ctrl.precipchem_numexp == 1){
+    if (ctrl.precipchem_numexp == 1)
+    {
         CopyInitChemSubcatch(nsub, &rttbl, subcatch, subcatch_numexp);
 
-        //sprintf(fn, "output/%s_results_numexp.txt", dir);
         sprintf(fn, "output/%s_results_numexp_%s.txt", dir, timestr);
         fp = fopen(fn, "w");
         PrintHeader(fp, ctrl.transpt, &rttbl, chemtbl);
 
         biort_printf(VL_NORMAL, "\nHBV-BioRT %s numerical experiment started.\n", dir);
 
-        for (kstep = 0; kstep < nsteps_numexp; kstep++){
-            
+        for (kstep = 0; kstep < nsteps_numexp; kstep++)
+        {
 
-
+            // Transport and routing
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch_numexp); // 2021-05-20
-            
 
-            //if there is Q0 flow, and reaction in surface is activated
-            SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
-            
             // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
-            UpdatePrimConc(kstep, nsub, &rttbl, &ctrl, subcatch_numexp);
+            UpdatePrimConc(nsub, &rttbl, &ctrl, subcatch_numexp);
 
-            // 2025-10-08
-            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp); 
-            
-            Diffusion(dir, kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
-            
-            
+            Diffusion(kstep, nsub, ctrl.soil_diffusion, ctrl.stream_diffusion, ctrl.step_size, chemtbl, kintbl, &rttbl, subcatch_numexp);
+
+            // Diffusion change total concentrations. Primary concentrations needs to be updated using total
+            // concentrations
+            // 11-17-25
+            UpdatePrimConc(nsub, &rttbl, &ctrl, subcatch_numexp);
+
             StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
-            
-            
-           
-            PrintDailyResults(fp, ctrl.transpt, steps_numexp[kstep], nsub, &rttbl, subcatch_numexp);
 
             if (ctrl.transpt == KIN_REACTION)
             {
+                // if there is Q0 flow, and reaction in surface is activated
+                SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
+
                 // In reaction mode, simulate reaction for soil, and speciation for stream
                 Reaction(kstep, nsub, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
             }
@@ -190,9 +176,11 @@ int main(int argc, char *argv[])
             {
                 Speciation(nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
             }
-            
-            
 
+            // 2025-10-08
+            StreamReaction(kstep, nsub, ctrl.streamreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
+
+            PrintDailyResults(fp, ctrl.transpt, steps[kstep], nsub, &rttbl, subcatch_numexp);
         }
 
         biort_printf(VL_NORMAL, "\nHBV-BioRT %s numerical experiment succeeded.\n", dir);
