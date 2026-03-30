@@ -2,12 +2,12 @@
 
 // Initialize RT structures
 void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_struct *ctrl, chemtbl_struct chemtbl[],
-    kintbl_struct kintbl[], rttbl_struct *rttbl, subcatch_struct subcatch[])
+              kintbl_struct kintbl[], rttbl_struct *rttbl, subcatch_struct subcatch[])
 {
-    char            fn[MAXSTRING];
-    int             kspc;
-    int             ksub;
-    FILE           *fp;
+    char fn[MAXSTRING];
+    int kspc;
+    int ksub;
+    FILE *fp;
 
     // LOOK UP DATABASE TO FIND REQUIRED PARAMETERS AND DEPENDENCIES FOR CHEMICAL SPECIES IN CDBS.TXT
     sprintf(fn, "input/%s/cdbs.txt", dir);
@@ -21,7 +21,7 @@ void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_
         for (kspc = 0; kspc < rttbl->num_stc; kspc++)
         {
             // Apply calibration
-            //subcatch[ksub].chms[SNOW].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;   // 2021-05-07
+            // subcatch[ksub].chms[SNOW].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;   // 2021-05-07
             subcatch[ksub].chms[UZ].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;
             subcatch[ksub].chms[LZ].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;
 
@@ -35,25 +35,23 @@ void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_
 
         // Initialize upper and lower zone concentrations taking into account speciation
         // added 2025-11-12 : pass depth to InitChemState() to intiialize total moles of mineral
-        InitChemState(0.99, subcatch[ksub].ws[0][SURFACE], subcatch[ksub].d_surface, chemtbl, rttbl, ctrl,    // 2021-05-07
-            &subcatch[ksub].chms[SURFACE]);
+        InitChemState(subcatch[ksub].porosity_sf, subcatch[ksub].ws[0][SURFACE], subcatch[ksub].d_surface, chemtbl, rttbl, ctrl, // 2021-05-07
+                      &subcatch[ksub].chms[SURFACE]);
         InitChemState(subcatch[ksub].porosity_uz, subcatch[ksub].ws[0][UZ], subcatch[ksub].d_uz, chemtbl, rttbl, ctrl,
-            &subcatch[ksub].chms[UZ]);
+                      &subcatch[ksub].chms[UZ]);
         InitChemState(subcatch[ksub].porosity_lz, subcatch[ksub].ws[0][LZ], subcatch[ksub].d_lz, chemtbl, rttbl, ctrl,
-            &subcatch[ksub].chms[LZ]);
+                      &subcatch[ksub].chms[LZ]);
         // initializing stream water chemistry 2025-09-25
         // water storage is passive water storage in the stream
-        InitChemState(0.99, subcatch[ksub].res_stream, subcatch[ksub].d_stream, chemtbl, rttbl, ctrl, // 2025-09-25
-            &subcatch[ksub].chms[STREAM]);
-        
-
+        InitChemState(subcatch[ksub].porosity_stream, subcatch[ksub].ws[0][STREAM], subcatch[ksub].d_stream, chemtbl, rttbl, ctrl, // 2025-09-25
+                      &subcatch[ksub].chms[STREAM]);
     }
 }
 
 void InitChemState(double smcmax, double vol, double depth, const chemtbl_struct chemtbl[], const rttbl_struct *rttbl,
-    const ctrl_struct *ctrl, chmstate_struct *chms)
+                   const ctrl_struct *ctrl, chmstate_struct *chms)
 {
-    int             kspc;
+    int kspc;
 
     for (kspc = 0; kspc < rttbl->num_stc; kspc++)
     {
@@ -65,19 +63,19 @@ void InitChemState(double smcmax, double vol, double depth, const chemtbl_struct
         else if (chemtbl[kspc].itype == MINERAL)
         {
             // Update the concentration of mineral using molar volume
-            //concentration (mole of mineral/L of porous media) = Absolute mineral volume fraction (cm3 of mineral/cm3 of porous media)*
-          //1000 (cm3/l)/molar volume (cm3 of mineral/mole of mineral)
+            // concentration (mole of mineral/L of porous media) = Absolute mineral volume fraction (cm3 of mineral/cm3 of porous media)*
+            // 1000 (cm3/l)/molar volume (cm3 of mineral/mole of mineral)
 
-            chms->tot_conc[kspc] *= 1000.0 / chemtbl[kspc].molar_vol ;     // Absolute mineral volume fraction
+            chms->tot_conc[kspc] *= 1000.0 / chemtbl[kspc].molar_vol; // Absolute mineral volume fraction
             chms->prim_actv[kspc] = 1.0;
             chms->prim_conc[kspc] = chms->tot_conc[kspc];
         }
         else if ((chemtbl[kspc].itype == CATION_ECHG) || (chemtbl[kspc].itype == ADSORPTION))
         {
             chms->prim_actv[kspc] = chms->tot_conc[kspc] * 0.5;
-            chms->tot_conc[kspc] *= (1.0 - smcmax) * 2650.0;    // Change unit of CEC (eq g-1) into C(ion site)
-                                                                // (eq L-1 porous space), assuming density of solid is
-                                                                // always 2650 g L-1
+            chms->tot_conc[kspc] *= (1.0 - smcmax) * 2650.0; // Change unit of CEC (eq g-1) into C(ion site)
+                                                             // (eq L-1 porous space), assuming density of solid is
+                                                             // always 2650 g L-1
             chms->prim_conc[kspc] = chms->tot_conc[kspc];
         }
         else
@@ -99,16 +97,10 @@ void InitChemState(double smcmax, double vol, double depth, const chemtbl_struct
     for (kspc = 0; kspc < rttbl->num_stc; kspc++)
     {
         chms->tot_mol[kspc] = chms->tot_conc[kspc] * vol;
-
     }
 
     for (kspc = 0; kspc < rttbl->num_min; kspc++)
     {
         chms->tot_mol[kspc + rttbl->num_stc - rttbl->num_min] = chms->tot_conc[kspc + rttbl->num_stc - rttbl->num_min] * depth;
-
     }
-
-
-
-
 }
