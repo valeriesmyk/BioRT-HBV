@@ -1,22 +1,22 @@
 #include "biort.h"
 
-void ReadPrecipChem(const char dir[], int nsub,  double stepsize, int *nsteps, double *steps[], subcatch_struct subcatch[], int num_stc, const chemtbl_struct chemtbl[],int mode)
+void ReadPrecipChem(const char dir[], int nsub, double stepsize, int *nsteps, double *steps[], subcatch_struct subcatch[], int num_stc, const chemtbl_struct chemtbl[], int mode)
 {
-    FILE           *fp;
-    char            fn[MAXSTRING];
-    char            cmdstr[MAXSTRING];
-    char            temp_str[MAXSTRING];
-    int             ksub;
-    int             kstep;
-    int             kspc;
-    int             pH_index = 0;
-    int             pH_convert = 0;
-    int             ind;
-    int             ntime;
-    int             date;
-    int             hour;
-    int             min;
-    int             sec;
+    FILE *fp;
+    char fn[MAXSTRING];
+    char cmdstr[MAXSTRING];
+    char temp_str[MAXSTRING];
+    int ksub;
+    int kstep;
+    int kspc;
+    int pH_index = 0;
+    int pH_convert = 0;
+    int ind;
+    int ntime;
+    int date;
+    int hour;
+    int min;
+    int sec;
 
     ntime = *nsteps;
 
@@ -39,8 +39,9 @@ void ReadPrecipChem(const char dir[], int nsub,  double stepsize, int *nsteps, d
 
     rewind(fp);
 
-    if (ntime != *nsteps & mode == 1){
-        biort_printf(VL_ERROR,"\nNumber of time steps in \"Numexp_precipchem.txt\" should be same as in \"Numexp_Results.txt\" file.\n");
+    if ((ntime != *nsteps) & (mode == 1))
+    {
+        biort_printf(VL_ERROR, "\nNumber of time steps in \"Numexp_precipchem.txt\" should be same as in \"Numexp_Results.txt\" file.\n");
         exit(EXIT_FAILURE);
     }
     *steps = (double *)malloc(*nsteps * sizeof(double));
@@ -59,7 +60,7 @@ void ReadPrecipChem(const char dir[], int nsub,  double stepsize, int *nsteps, d
     {
 
         // read header to locate pH position
-        for (kspc = 0; kspc < num_stc + 1; kspc++)  // add one more column of date
+        for (kspc = 0; kspc < num_stc + 1; kspc++) // add one more column of date
         {
             fscanf(fp, "%s", temp_str);
 
@@ -79,7 +80,6 @@ void ReadPrecipChem(const char dir[], int nsub,  double stepsize, int *nsteps, d
                     exit(EXIT_FAILURE);
                 }
             }
-
         }
 
         for (kstep = 0; kstep < *nsteps; kstep++)
@@ -89,12 +89,12 @@ void ReadPrecipChem(const char dir[], int nsub,  double stepsize, int *nsteps, d
             {
                 if (stepsize < 86400)
                 {
-                    fscanf(fp, "%d %d:%d:%d",&date, &hour, &min, &sec);
-                    ((*steps)[kstep])=date+((hour*3600+min*60+sec)/86400.0);
+                    fscanf(fp, "%d %d:%d:%d", &date, &hour, &min, &sec);
+                    ((*steps)[kstep]) = date + ((hour * 3600 + min * 60 + sec) / 86400.0);
                 }
                 else
                 {
-                    fscanf(fp, "%lf", &((*steps)[kstep]));    // Read model steps
+                    fscanf(fp, "%lf", &((*steps)[kstep])); // Read model steps
                 }
             }
             else
@@ -102,25 +102,25 @@ void ReadPrecipChem(const char dir[], int nsub,  double stepsize, int *nsteps, d
                 fscanf(fp, "%*d");
             }
 
-            for (kspc = 0; kspc < num_stc; kspc++)  // Read precipitation chemistry
+            for (kspc = 0; kspc < num_stc; kspc++) // Read precipitation chemistry
             {
                 if (kspc == pH_index && pH_convert == 1)
                 {
                     fscanf(fp, "%lf", &subcatch[ksub].prcp_conc_time[kstep][kspc]);
-                    //printf("  step = %d, converting time-series precipitation pH (%lf) to ", kstep, subcatch[ksub].prcp_conc_time[kstep][kspc]);
+                    // printf("  step = %d, converting time-series precipitation pH (%lf) to ", kstep, subcatch[ksub].prcp_conc_time[kstep][kspc]);
                     subcatch[ksub].prcp_conc_time[kstep][kspc] = pow(10, -subcatch[ksub].prcp_conc_time[kstep][kspc]);
-                    //printf("H+ concentration (%lf) \n", subcatch[ksub].prcp_conc_time[kstep][kspc]);
+                    // printf("H+ concentration (%lf) \n", subcatch[ksub].prcp_conc_time[kstep][kspc]);
                 }
                 else
                 {
                     fscanf(fp, "%lf", &subcatch[ksub].prcp_conc_time[kstep][kspc]);
                 }
-                if (subcatch[ksub].prcp_conc_time[kstep][kspc] < 0){
+                if (subcatch[ksub].prcp_conc_time[kstep][kspc] < 0)
+                {
                     biort_printf(VL_ERROR, "Negative values in precipchem file. Please correct the file.\n");
                     exit(EXIT_FAILURE);
                 }
             }
-
         }
 
         fclose(fp);

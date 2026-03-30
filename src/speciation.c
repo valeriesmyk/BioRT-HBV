@@ -1,17 +1,17 @@
 #include "biort.h"
 
 int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, const rttbl_struct *rttbl, int speciation_flg,
-    chmstate_struct *chms)
+                    chmstate_struct *chms)
 {
-    int             i, j, k;
-    int             jcb_dim;
-    double          residue[MAXSPS];
-    double          tmpconc[MAXSPS];
-    double          tot_conc[MAXSPS];
-    double          gamma[MAXSPS];
-    double          maxerror;
-    realtype      **jcb;
-    const double    TMPPRB = 1E-2;
+    int i, j, k;
+    int jcb_dim;
+    double residue[MAXSPS];
+    double tmpconc[MAXSPS];
+    double tot_conc[MAXSPS];
+    double gamma[MAXSPS];
+    double maxerror;
+    realtype **jcb;
+    const double TMPPRB = 1E-2;
 
     // If speciation flg = 1, pH is defined. Total concentration is calculated from the activity of H+. Dependency is
     // the same but the total concentration for H+ does not need to be solved.
@@ -40,20 +40,20 @@ int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, con
         tmpconc[i + rttbl->num_stc] -= rttbl->keq[i];
     }
 
-    jcb_dim = (speciation_flg == 1) ? rttbl->num_stc - 1: rttbl->num_stc;
+    jcb_dim = (speciation_flg == 1) ? rttbl->num_stc - 1 : rttbl->num_stc;
 
     jcb = newDenseMat(jcb_dim, jcb_dim);
 
     do
     {
-        sunindextype    p[MAXSPS];
-        realtype        x[MAXSPS];
-        int             row, col;
+        sunindextype p[MAXSPS];
+        realtype x[MAXSPS];
+        int row, col;
 
         if (ctrl->actv_mode == 1)
         {
-            double          imat = 0.0;
-            double          iroot;
+            double imat = 0.0;
+            double iroot;
 
             // Calculate the ionic strength in this block
             for (i = 0; i < rttbl->num_stc + rttbl->num_ssc; i++)
@@ -67,9 +67,7 @@ int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, con
                 // Aqueous species in the unit of mol/L, however the solids are in the unit of mol/L porous media.
                 // Activity of solid is 1, log10 of activity is 0. By assigning gamma[minerals] to negative of the
                 // tmpconc[minerals], we ensured the log10 of activity of solids are 0. gamma stores log10gamma[i]
-                gamma[i] = (chemtbl[i].itype == MINERAL) ? -tmpconc[i] :
-                    (-rttbl->adh * iroot * chemtbl[i].charge * chemtbl[i].charge) /
-                    (1.0 + rttbl->bdh * chemtbl[i].size_fac * iroot) + rttbl->bdt * imat;
+                gamma[i] = (chemtbl[i].itype == MINERAL) ? -tmpconc[i] : (-rttbl->adh * iroot * chemtbl[i].charge * chemtbl[i].charge) / (1.0 + rttbl->bdh * chemtbl[i].size_fac * iroot) + rttbl->bdt * imat;
 
                 if (speciation_flg == 1 && strcmp(chemtbl[i].name, "'H+'") == 0)
                 {
@@ -105,7 +103,6 @@ int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, con
             residue[i] = tot_conc[i] - chms->tot_conc[i];
         }
 
-
         col = 0;
         for (k = 0; k < rttbl->num_stc; k++)
         {
@@ -128,7 +125,7 @@ int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, con
             row = 0;
             for (i = 0; i < rttbl->num_stc; i++)
             {
-                double          tmpval;
+                double tmpval;
 
                 if (speciation_flg == 1 && strcmp(chemtbl[i].name, "'H+'") == 0)
                 {
@@ -234,9 +231,9 @@ int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, con
 }
 
 void Speciation(int nsub, const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, const rttbl_struct *rttbl,
-    subcatch_struct subcatch[])
+                subcatch_struct subcatch[])
 {
-    int             ksub;
+    int ksub;
 
     for (ksub = 0; ksub < nsub; ksub++)
     {
@@ -246,13 +243,12 @@ void Speciation(int nsub, const chemtbl_struct chemtbl[], const ctrl_struct *ctr
 }
 
 void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const ctrl_struct *ctrl,
-    const rttbl_struct *rttbl, subcatch_struct subcatch[])
+                      const rttbl_struct *rttbl, subcatch_struct subcatch[])
 {
-    int             ksub;
-    int             kspc;
-    static int      init_flag = 1;
+    int ksub;
+    int kspc;
+    // static int      init_flag = 1;
 
-    
     // In the first model step, initialize primary concentrations, activities in river. This cannot be done during
     // initialization step because stream concentrations are unknown
     // if (init_flag == 1)
@@ -282,7 +278,6 @@ void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const 
     //         }
     //     }
     // }
-    
 
     // init_flag = 0;
 
@@ -317,5 +312,4 @@ void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const 
             SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[STREAM]);
         }
     }
-
 }

@@ -1,16 +1,16 @@
 #include "biort.h"
 
 void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_struct chemtbl[],
-    kintbl_struct kintbl[])
+              kintbl_struct kintbl[])
 {
-    int             i;
-    char            cmdstr[MAXSTRING];
-    char            temp_str[MAXSTRING];
-    char            chemn[MAXSPS][MAXSTRING];
-    char            fn[MAXSTRING];
-    int             p_type[MAXSPS];
-    int             lno = 0;
-    FILE           *fp;
+    int i;
+    char cmdstr[MAXSTRING];
+    char temp_str[MAXSTRING];
+    char chemn[MAXSPS][MAXSTRING];
+    char fn[MAXSTRING];
+    int p_type[MAXSPS];
+    int lno = 0;
+    FILE *fp;
 
     // READ CHEM.TXT FILE
     sprintf(fn, "input/%s/chem.txt", dir);
@@ -30,30 +30,30 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     ReadParam(cmdstr, "TRANSPORT_ONLY", 'i', fn, lno, &ctrl->transpt);
     switch (ctrl->transpt)
     {
-        case KIN_REACTION:
-            biort_printf(VL_NORMAL, "  Transport only mode disabled.\n");
-            break;
-        case TRANSPORT_ONLY:
-            biort_printf(VL_NORMAL, "  Transport only mode enabled. \n");
-            break;
-            // under construction.
-        default:
-            break;
+    case KIN_REACTION:
+        biort_printf(VL_NORMAL, "  Transport only mode disabled.\n");
+        break;
+    case TRANSPORT_ONLY:
+        biort_printf(VL_NORMAL, "  Transport only mode enabled. \n");
+        break;
+        // under construction.
+    default:
+        break;
     }
-    
+
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "SF_REACTION", 'i', fn, lno, &ctrl->sfreaction);
     switch (ctrl->sfreaction)
     {
-        case 0:
-            biort_printf(VL_NORMAL, "  Surface reactions disabled.\n");
-            break;
-        case 1:
-            biort_printf(VL_NORMAL, "  Surface reactions enabled. \n");
-            break;
-            // under construction.
-        default:
-            break;
+    case 0:
+        biort_printf(VL_NORMAL, "  Surface reactions disabled.\n");
+        break;
+    case 1:
+        biort_printf(VL_NORMAL, "  Surface reactions enabled. \n");
+        break;
+        // under construction.
+    default:
+        break;
     }
 
     // added 2025-10-08
@@ -61,15 +61,15 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     ReadParam(cmdstr, "STREAM_REACTION", 'i', fn, lno, &ctrl->streamreaction);
     switch (ctrl->sfreaction)
     {
-        case 0:
-            biort_printf(VL_NORMAL, "  Stream reactions disabled.\n");
-            break;
-        case 1:
-            biort_printf(VL_NORMAL, "  Stream reactions enabled. \n");
-            break;
-            // under construction.
-        default:
-            break;
+    case 0:
+        biort_printf(VL_NORMAL, "  Stream reactions disabled.\n");
+        break;
+    case 1:
+        biort_printf(VL_NORMAL, "  Stream reactions enabled. \n");
+        break;
+        // under construction.
+    default:
+        break;
     }
 
     // added 2025-10-15
@@ -77,15 +77,15 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     ReadParam(cmdstr, "SOIL_DIFFUSION", 'i', fn, lno, &ctrl->soil_diffusion);
     switch (ctrl->sfreaction)
     {
-        case 0:
-            biort_printf(VL_NORMAL, "  Soil gas diffusion disabled.\n");
-            break;
-        case 1:
-            biort_printf(VL_NORMAL, "  Soil gas diffusion enabled. \n");
-            break;
-            // under construction.
-        default:
-            break;
+    case 0:
+        biort_printf(VL_NORMAL, "  Soil gas diffusion disabled.\n");
+        break;
+    case 1:
+        biort_printf(VL_NORMAL, "  Soil gas diffusion enabled. \n");
+        break;
+        // under construction.
+    default:
+        break;
     }
 
     // added 2025-10-15
@@ -93,43 +93,43 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     ReadParam(cmdstr, "STREAM_DIFFUSION", 'i', fn, lno, &ctrl->stream_diffusion);
     switch (ctrl->sfreaction)
     {
-        case 0:
-            biort_printf(VL_NORMAL, "  Stream gas diffusion disabled.\n");
-            break;
-        case 1:
-            biort_printf(VL_NORMAL, "  Stream gas diffusion enabled. \n");
-            break;
-            // under construction.
-        default:
-            break;
+    case 0:
+        biort_printf(VL_NORMAL, "  Stream gas diffusion disabled.\n");
+        break;
+    case 1:
+        biort_printf(VL_NORMAL, "  Stream gas diffusion enabled. \n");
+        break;
+        // under construction.
+    default:
+        break;
     }
-    
-    NextLine(fp, cmdstr, &lno);  // 2021-05-20
+
+    NextLine(fp, cmdstr, &lno); // 2021-05-20
     ReadParam(cmdstr, "PRECIPCHEM", 'i', fn, lno, &ctrl->precipchem);
     switch (ctrl->precipchem)
     {
-        case 0:
-            biort_printf(VL_NORMAL, "  Using constant precipitation chemistry in cini.txt. \n");
-            break;
-        case 1:
-            biort_printf(VL_NORMAL, "  Using time-series precipitation chemistry in precipchem.txt. \n");
-            break;
-        default:
-            break;
+    case 0:
+        biort_printf(VL_NORMAL, "  Using constant precipitation chemistry in cini.txt. \n");
+        break;
+    case 1:
+        biort_printf(VL_NORMAL, "  Using time-series precipitation chemistry in precipchem.txt. \n");
+        break;
+    default:
+        break;
     }
 
-    NextLine(fp, cmdstr, &lno);  // 2021-09-09
+    NextLine(fp, cmdstr, &lno); // 2021-09-09
     ReadParam(cmdstr, "NUMEXP", 'i', fn, lno, &ctrl->precipchem_numexp);
     switch (ctrl->precipchem_numexp)
     {
-        case 0:
-            biort_printf(VL_NORMAL, "  Using same precipitation chemistry during warmup and simulation run. \n");
-            break;
-        case 1:
-            biort_printf(VL_NORMAL, "  Using different precipitation chemistry during warmup and simulation run. \n");
-            break;
-        default:
-            break;
+    case 0:
+        biort_printf(VL_NORMAL, "  Using same precipitation chemistry during warmup and simulation run. \n");
+        break;
+    case 1:
+        biort_printf(VL_NORMAL, "  Using different precipitation chemistry during warmup and simulation run. \n");
+        break;
+    default:
+        break;
     }
 
     NextLine(fp, cmdstr, &lno);
@@ -139,24 +139,24 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "STEP_SIZE", 'd', fn, lno, &ctrl->step_size);
     biort_printf(VL_NORMAL, "  Time Step = %.2f\n", ctrl->step_size);
-    //NextLine(fp, cmdstr, &lno);
-    //ReadParam(cmdstr, "SW_THRESHOLD", 'd', fn, lno, &rttbl->sw_thld);
-    //biort_printf(VL_NORMAL, "  SW threshold = %.2f\n", rttbl->sw_thld);
+    // NextLine(fp, cmdstr, &lno);
+    // ReadParam(cmdstr, "SW_THRESHOLD", 'd', fn, lno, &rttbl->sw_thld);
+    // biort_printf(VL_NORMAL, "  SW threshold = %.2f\n", rttbl->sw_thld);
 
-    //NextLine(fp, cmdstr, &lno);
-    //ReadParam(cmdstr, "SW_EXP", 'd', fn, lno, &rttbl->sw_exp);
-    //biort_printf(VL_NORMAL, "  SW exponent = %.2f\n", rttbl->sw_exp);
+    // NextLine(fp, cmdstr, &lno);
+    // ReadParam(cmdstr, "SW_EXP", 'd', fn, lno, &rttbl->sw_exp);
+    // biort_printf(VL_NORMAL, "  SW exponent = %.2f\n", rttbl->sw_exp);
 
-    //NextLine(fp, cmdstr, &lno);
-    //ReadParam(cmdstr, "Q10", 'd', fn, lno, &rttbl->q10);
-    //biort_printf(VL_NORMAL, "  Q10 factor = %.2f\n", rttbl->q10);
+    // NextLine(fp, cmdstr, &lno);
+    // ReadParam(cmdstr, "Q10", 'd', fn, lno, &rttbl->q10);
+    // biort_printf(VL_NORMAL, "  Q10 factor = %.2f\n", rttbl->q10);
 
     // Count numbers of species and reactions
     FindLine(fp, "PRIMARY_SPECIES", &lno, fn);
     rttbl->num_stc = CountLines(fp, cmdstr, 1, "SECONDARY_SPECIES");
     rttbl->num_ssc = CountLines(fp, cmdstr, 1, "MINERAL_KINETICS");
     rttbl->num_mkr = CountLines(fp, cmdstr, 1, "PRECIPITATION_CONC");
-    rttbl->num_akr = 0;     // Not implemented yet
+    rttbl->num_akr = 0; // Not implemented yet
 
     // Primary species block
     biort_printf(VL_NORMAL, "\nPRIMARY SPECIES\n");
@@ -180,28 +180,29 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
 
         switch (p_type[i])
         {
-            case 0:     // Species type is 0 when it is not found in the database.
-                biort_printf(VL_ERROR, "Error finding primary species %s in the database.\n", chemn[i]);
-                exit(EXIT_FAILURE);
-            case AQUEOUS:
-                rttbl->num_spc++;
-                break;
-            case ADSORPTION:
-                rttbl->num_ads++;
-                break;
-            case CATION_ECHG:
-                rttbl->num_cex++;
-                break;
-            case MINERAL:
-                rttbl->num_min++;
-                break;
-            case SECONDARY:
-                biort_printf(VL_ERROR, "%s is a secondary species, but is listed as a primary species.\n"
-                    "Error at Line %d in %s.\n", chemn[i], lno, fn);
-                exit(EXIT_FAILURE);
-                break;
-            default:
-                break;
+        case 0: // Species type is 0 when it is not found in the database.
+            biort_printf(VL_ERROR, "Error finding primary species %s in the database.\n", chemn[i]);
+            exit(EXIT_FAILURE);
+        case AQUEOUS:
+            rttbl->num_spc++;
+            break;
+        case ADSORPTION:
+            rttbl->num_ads++;
+            break;
+        case CATION_ECHG:
+            rttbl->num_cex++;
+            break;
+        case MINERAL:
+            rttbl->num_min++;
+            break;
+        case SECONDARY:
+            biort_printf(VL_ERROR, "%s is a secondary species, but is listed as a primary species.\n"
+                                   "Error at Line %d in %s.\n",
+                         chemn[i], lno, fn);
+            exit(EXIT_FAILURE);
+            break;
+        default:
+            break;
         }
     }
 
@@ -230,7 +231,7 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
         if (SpeciesType(dir, chemtbl[rttbl->num_stc + i].name) == 0)
         {
             biort_printf(VL_ERROR, "Error finding secondary species %s in the database.\n",
-                chemtbl[rttbl->num_stc + i].name);
+                         chemtbl[rttbl->num_stc + i].name);
             exit(EXIT_FAILURE);
         }
     }
@@ -275,11 +276,11 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
 //   4) mineral
 int SpeciesType(const char dir[], const char chemn[])
 {
-    char            fn[MAXSTRING];
-    char            tempn[MAXSTRING];
-    char            cmdstr[MAXSTRING];
-    int             lno = 0;
-    FILE           *fp;
+    char fn[MAXSTRING];
+    char tempn[MAXSTRING];
+    char cmdstr[MAXSTRING];
+    int lno = 0;
+    FILE *fp;
 
     sprintf(fn, "input/%s/cdbs.txt", dir);
     fp = fopen(fn, "r");
@@ -326,7 +327,7 @@ int SpeciesType(const char dir[], const char chemn[])
     }
 
     while (strcmp(cmdstr, "End of surface complexation\r\n") != 0 &&
-        strcmp(cmdstr, "End of surface complexation\n") != 0)
+           strcmp(cmdstr, "End of surface complexation\n") != 0)
     {
         // Notice that in CrunchFlow database, starting from surface complexation, there is not apostrophe marks around
         // blocking keywords
@@ -355,7 +356,7 @@ int SpeciesType(const char dir[], const char chemn[])
 
 int MatchWrappedKey(const char cmdstr[], const char key[])
 {
-    char            optstr[MAXSTRING];
+    char optstr[MAXSTRING];
 
     if (sscanf(cmdstr, "'%[^']'", optstr) != 1)
     {
@@ -370,10 +371,10 @@ int MatchWrappedKey(const char cmdstr[], const char key[])
 
 void SortChem(char chemn[MAXSPS][MAXSTRING], const int p_type[MAXSPS], int nsps, chemtbl_struct chemtbl[])
 {
-    int             i, j;
-    int             temp;
-    int             rank[MAXSPS];
-    int             ranked_type[MAXSPS];
+    int i, j;
+    int temp;
+    int rank[MAXSPS];
+    int ranked_type[MAXSPS];
 
     for (i = 0; i < nsps; i++)
     {
@@ -405,15 +406,16 @@ void SortChem(char chemn[MAXSPS][MAXSTRING], const int p_type[MAXSPS], int nsps,
     }
 }
 
-int FindChem(const char chemn[MAXSTRING], int nsps, const chemtbl_struct  chemtbl[])
+int FindChem(const char chemn[MAXSTRING], int nsps, const chemtbl_struct chemtbl[])
 {
-    int             i;
-    int             ind = BADVAL;
+    int i;
+    int ind = BADVAL;
 
     for (i = 0; i < nsps; i++)
     {
         if (strcmp(chemn, chemtbl[i].name) == 0)
         {
+
             ind = i;
             break;
         }
@@ -430,11 +432,16 @@ int FindGas(const char chemn[MAXSTRING])
 
     gas1 = strstr(chemn, "(*g)");
     gas2 = strstr(chemn, "(g)");
-    if  (gas1 != NULL) {
+    if (gas1 != NULL)
+    {
         return 6;
-    } else if (gas2 != NULL) {
+    }
+    else if (gas2 != NULL)
+    {
         return 5;
-    } else {
+    }
+    else
+    {
         return -1;
     }
 }
