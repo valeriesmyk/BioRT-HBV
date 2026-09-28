@@ -1,7 +1,7 @@
 #include "biort.h"
 
 int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, const rttbl_struct *rttbl, int speciation_flg,
-                    chmstate_struct *chms)
+                    chmstate_struct *chms, char *zone)
 {
     int i, j, k;
     int jcb_dim;
@@ -161,7 +161,7 @@ int SolveSpeciation(const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, con
 
         if (denseGETRF(jcb, jcb_dim, jcb_dim, p) != 0)
         {
-            biort_printf(VL_ERROR, "Speciation error.\n");
+            biort_printf(VL_ERROR, "Speciation error in the %s zone.\n", zone);
             exit(EXIT_FAILURE);
         }
 
@@ -237,8 +237,9 @@ void Speciation(int nsub, const chemtbl_struct chemtbl[], const ctrl_struct *ctr
 
     for (ksub = 0; ksub < nsub; ksub++)
     {
-        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[UZ]);
-        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[LZ]);
+        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[SURFACE], "SURFACE");
+        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[UZ], "SHALLOW");
+        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[LZ], "DEEP");
     }
 }
 
@@ -247,39 +248,7 @@ void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const 
 {
     int ksub;
     int kspc;
-    // static int      init_flag = 1;
 
-    // In the first model step, initialize primary concentrations, activities in river. This cannot be done during
-    // initialization step because stream concentrations are unknown
-    // if (init_flag == 1)
-    // {
-    //     // printf("In init flag block\n");
-    //     for (ksub = 0; ksub < nsub; ksub++)
-    //     {
-    //         for (kspc = 0; kspc < rttbl->num_stc; kspc++)
-    //         {
-    //             if (chemtbl[kspc].itype == AQUEOUS)
-    //             {
-    //                 subcatch[ksub].chms[STREAM].prim_actv[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
-    //                 subcatch[ksub].chms[STREAM].prim_conc[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
-    //             }
-    //             else
-    //             {
-    //                 subcatch[ksub].chms[STREAM].tot_conc[kspc] = ZERO_CONC;
-    //                 subcatch[ksub].chms[STREAM].prim_conc[kspc] = ZERO_CONC;
-    //                 subcatch[ksub].chms[STREAM].prim_actv[kspc] = ZERO_CONC;
-    //                 subcatch[ksub].chms[STREAM].tot_mol[kspc] = 0.0;
-    //             }
-    //         }
-
-    //         for (kspc = 0; kspc < rttbl->num_ssc; kspc++)
-    //         {
-    //             subcatch[ksub].chms[STREAM].sec_conc[kspc] = ZERO_CONC;
-    //         }
-    //     }
-    // }
-
-    // init_flag = 0;
 
     for (ksub = 0; ksub < nsub; ksub++)
     {
@@ -309,7 +278,7 @@ void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const 
         }
         else
         {
-            SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[STREAM]);
+            SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[STREAM], "STREAM");
         }
     }
 }
