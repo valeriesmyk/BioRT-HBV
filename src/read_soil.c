@@ -30,6 +30,10 @@ void ReadSoil(const char dir[], subcatch_struct sub[])
     ReadParam(cmdstr, "POROSITY_STREAM", 'd', fn, lno, &sub[0].porosity_stream);
     biort_printf(VL_NORMAL, "  Stream zone porosity is %.2f m3 m-3.\n", sub[0].porosity_stream);
 
+    NextLine(fp, cmdstr, &lno);
+    ReadParam(cmdstr, "WS_PASSIVE_SF", 'd', fn, lno, &sub[0].res_sf);
+    // sub[0].res_sf = MAX(sub[0].res_sf, STORAGE_MIN);
+    biort_printf(VL_NORMAL, "  Surface zone passive water storage is %.2f mm.\n", sub[0].res_sf);
 
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "WS_PASSIVE_SZ", 'd', fn, lno, &sub[0].res_uz);
