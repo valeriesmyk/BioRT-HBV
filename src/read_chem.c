@@ -59,7 +59,7 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     // added 2025-10-08
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "STREAM_REACTION", 'i', fn, lno, &ctrl->streamreaction);
-    switch (ctrl->sfreaction)
+    switch (ctrl->streamreaction)
     {
     case 0:
         biort_printf(VL_NORMAL, "  Stream reactions disabled.\n");
@@ -75,7 +75,7 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     // added 2025-10-15
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "SOIL_GAS_EFFLUX", 'i', fn, lno, &ctrl->soil_efflux);
-    switch (ctrl->sfreaction)
+    switch (ctrl->soil_efflux)
     {
     case 0:
         biort_printf(VL_NORMAL, "  Soil gas efflux disabled.\n");
@@ -91,7 +91,7 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     // added 2025-10-15
     NextLine(fp, cmdstr, &lno);
     ReadParam(cmdstr, "STREAM_GAS_EFFLUX", 'i', fn, lno, &ctrl->stream_efflux);
-    switch (ctrl->sfreaction)
+    switch (ctrl->stream_efflux)
     {
     case 0:
         biort_printf(VL_NORMAL, "  Stream gas efflux disabled.\n");
@@ -220,7 +220,6 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     biort_printf(VL_NORMAL, "\nSECONDARY SPECIES\n");
     biort_printf(VL_NORMAL, "  %d secondary species specified. \n", rttbl->num_ssc);
     FindLine(fp, "SECONDARY_SPECIES", &lno, fn);
-    printf("Here1, num ssc: %i\n", rttbl->num_ssc);
     for (i = 0; i < rttbl->num_ssc; i++)
     {
         
@@ -243,7 +242,7 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     biort_printf(VL_NORMAL, "\nMINERAL KINETIC REACTIONS\n");
     biort_printf(VL_NORMAL, "  %d mineral kinetic reaction(s) specified. \n", rttbl->num_mkr);
     FindLine(fp, "MINERAL_KINETICS", &lno, fn);
-    printf("Here3\n");
+
 
     for (i = 0; i < rttbl->num_mkr; i++)
     {
