@@ -22,34 +22,36 @@ void InitChem(const char dir[], int nsub, const calib_struct *calib, const ctrl_
         {
             // Apply calibration
             // subcatch[ksub].chms[SNOW].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;   // 2021-05-07
+            subcatch[ksub].chms[SURFACE].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;
             subcatch[ksub].chms[UZ].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;
             subcatch[ksub].chms[LZ].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;
+            subcatch[ksub].chms[STREAM].ssa[kspc] *= (chemtbl[kspc].itype == MINERAL) ? calib->ssa : 1.0;
+
 
             // Snow and soil moisture zone should have the same concentrations as the upper zone at the beginning
             subcatch[ksub].chms[SNOW].tot_conc[kspc] = subcatch[ksub].chms[UZ].tot_conc[kspc];
             subcatch[ksub].chms[SNOW].prim_conc[kspc] = subcatch[ksub].chms[SNOW].tot_conc[kspc];
             subcatch[ksub].chms[SNOW].ssa[kspc] = subcatch[ksub].chms[UZ].ssa[kspc];
-            subcatch[ksub].chms[SNOW].tot_mol[kspc] =
-                subcatch[ksub].chms[SNOW].tot_conc[kspc] * subcatch[ksub].ws[0][SNOW];
+            subcatch[ksub].chms[SNOW].tot_mol[kspc] =  subcatch[ksub].chms[SNOW].tot_conc[kspc] * subcatch[ksub].ws[0][SNOW];
         }
 
         // Initialize upper and lower zone concentrations taking into account speciation
         // added 2025-11-12 : pass depth to InitChemState() to intiialize total moles of mineral
         InitChemState(subcatch[ksub].porosity_sf, subcatch[ksub].ws[0][SURFACE], subcatch[ksub].d_surface, chemtbl, rttbl, ctrl, // 2021-05-07
-                      &subcatch[ksub].chms[SURFACE]);
+                      &subcatch[ksub].chms[SURFACE], "SURFACE");
         InitChemState(subcatch[ksub].porosity_uz, subcatch[ksub].ws[0][UZ], subcatch[ksub].d_uz, chemtbl, rttbl, ctrl,
-                      &subcatch[ksub].chms[UZ]);
+                      &subcatch[ksub].chms[UZ], "SHALLOW");
         InitChemState(subcatch[ksub].porosity_lz, subcatch[ksub].ws[0][LZ], subcatch[ksub].d_lz, chemtbl, rttbl, ctrl,
-                      &subcatch[ksub].chms[LZ]);
+                      &subcatch[ksub].chms[LZ], "DEEP");
         // initializing stream water chemistry 2025-09-25
         // water storage is passive water storage in the stream
         InitChemState(subcatch[ksub].porosity_stream, subcatch[ksub].ws[0][STREAM], subcatch[ksub].d_stream, chemtbl, rttbl, ctrl, // 2025-09-25
-                      &subcatch[ksub].chms[STREAM]);
+                      &subcatch[ksub].chms[STREAM], "STREAM");
     }
 }
 
 void InitChemState(double smcmax, double vol, double depth, const chemtbl_struct chemtbl[], const rttbl_struct *rttbl,
-                   const ctrl_struct *ctrl, chmstate_struct *chms)
+                   const ctrl_struct *ctrl, chmstate_struct *chms, char *zone)
 {
     int kspc;
 
@@ -91,7 +93,7 @@ void InitChemState(double smcmax, double vol, double depth, const chemtbl_struct
     }
 
     // Speciation
-    SolveSpeciation(chemtbl, ctrl, rttbl, 1, chms);
+    SolveSpeciation(chemtbl, ctrl, rttbl, 1, chms, zone);
 
     // Total moles should be calculated after speciation
     for (kspc = 0; kspc < rttbl->num_stc; kspc++)
