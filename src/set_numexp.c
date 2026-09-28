@@ -12,7 +12,7 @@ void CopyConstSubcatchProp(const subcatch_struct subcatch[], subcatch_struct sub
     subcatch_numexp[0].porosity_lz = subcatch[0].porosity_lz;
     subcatch_numexp[0].porosity_stream = subcatch[0].porosity_stream;
     subcatch_numexp[0].porosity_sf = subcatch[0].porosity_sf;
-    // subcatch_numexp[0].res_surface = subcatch[0].res_surface;
+    subcatch_numexp[0].res_sf = subcatch[0].res_sf;
     subcatch_numexp[0].res_uz = subcatch[0].res_uz;
     subcatch_numexp[0].res_lz = subcatch[0].res_lz;
     subcatch_numexp[0].res_stream = subcatch[0].res_stream;
