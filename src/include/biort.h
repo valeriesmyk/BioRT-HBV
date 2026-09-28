@@ -50,7 +50,7 @@
 #define STREAM 4
 #define SM 5
 
-#define MAXSPS 20 // Maximum number of species
+#define MAXSPS 22 // Maximum number of species
 #define MAXDEP 4  // Maximum number of dependece, monod, and inhibition terms
 
 #define SKIP_JACOB 1
@@ -58,6 +58,8 @@
 // RT simulation mode
 #define KIN_REACTION 0
 #define TRANSPORT_ONLY 1
+#define EFFLUX_ON 1
+#define STREAM_REACT_ON 1
 
 // RT primary species types
 #define AQUEOUS 1
@@ -87,8 +89,8 @@ typedef struct ctrl_struct
     int transpt;           // transport only flag: 0 = simulate kinetic reaction, 1 = transport only
     int sfreaction;        // surface reaction mode: 0 = no surface reactions simulated, 1 = surface reactions simulated   2023-09-11
     int streamreaction;    // stream reaction mode: 0 = no stream reactions simulated, 1 = stream reactions simulated   2025-10-08
-    int soil_diffusion;    // 0 = no diffusion of gases from soil, 1 = diffusion of gases from soil simulated   2025-10-15
-    int stream_diffusion;  // 0 = no diffusion of gases from stream, 1 = diffusion of gases from stream simulated   2025-10-15
+    int soil_efflux;       // 0 = no efflux of gases from soil, 1 = efflux of gases from soil simulated   2025-10-15
+    int stream_efflux;     // 0 = no efflux of gases from stream, 1 = efflux of gases from stream simulated   2025-10-15
     int precipchem;        // precipitation chemistry mode: 0 = constant precipitation chemistry, 1 = time-series precipitation chemistry   2021-05-20
     int precipchem_numexp; // Numerical experiment mode: 0 = same precipitation chemistry during warm-up and simulation
                            // 1 = different precipitation chemistry during warm-up and simulation useful for numerical experiment  2021-09-09
@@ -159,10 +161,11 @@ typedef struct kintbl_struct
     int inhib_index[MAXDEP];   // position of inhibition species
     double inhib_para[MAXDEP]; // parameters that controls this inhibition
     double atmos_conc;         // atmospheric concentration of the mineral, if it is a gas
-    double D_soil;             // diffusion coefficient in soil, if it is a gas
-    double k_stream;           // diffusion coefficient in stream, if it is a gas
+    double D_soil;             // diffusion coefficient in soil, if it is a gas, added 2025-10-15
+    double k_stream;           // diffusion coefficient in stream, if it is a gas, added 2025-10-15
     double K_henry;            // Henry's law constant, mol/(m^3 * Pa)
-    double q10;                // Q10 factor (-)
+    double q10_soil_efflux;    // Q10 factor (-)
+    double q10_stream_evasion; // Q10 factor (-)
     double sw_thld;            // threshold in soil moisture function (-)
     double sw_exp;             // exponent in soil moisture function (-)
     double Q_thld;             // threshold in discharge dependence function
@@ -211,15 +214,14 @@ typedef struct subcatch_struct
     double porosity_uz;       // upper zone porosity (m3 m-3)
     double porosity_lz;       // lower zone porosity (m3 m-3)
     double porosity_stream;   // stream zone porosity (m3 m-3) // added 2025-09-25
-    // double res_surface;             // surface zone passive water storage (mm), 2021-05-14
-    double res_uz;                  // upper zone passive water storage (mm)
-    double res_lz;                  // lower zone passive water storage (mm)
-    double res_stream;              // stream passive water storage (mm) // added 2025-09-25
-    double D_soil;                  // diffusion coefficient in soil ()   // added 2025-10-15
-    double k_stream;                // diffusion coefficient in stream ()   // added 2025-10-15
-    double sfcf;                    // snow fall correction factor
-    double tt;                      // threshold temperature (degree C)
-    double react_rate[NWS][MAXSPS]; // reaction rate (mol m-2 day-1)
+    double res_sf;             // surface zone passive water storage (mm), 2021-05-14
+    double res_uz;                   // upper zone passive water storage (mm)
+    double res_lz;                   // lower zone passive water storage (mm)
+    double res_stream;               // stream passive water storage (mm) // added 2025-09-25
+    double sfcf;                     // snow fall correction factor
+    double tt;                       // threshold temperature (degree C)
+    double react_rate[NWS][MAXSPS];  // reaction rate (mol m-2 day-1)
+    double efflux_rate[NWS][MAXSPS]; // rate of gas efflux (mol m-2 s-1)
     chmstate_struct chms[NWS];
     chmstate_struct river_chms;
 } subcatch_struct;
@@ -245,13 +247,13 @@ int GetDifference(int, int);
 void InitChem(const char[], int, const calib_struct *, const ctrl_struct *, chemtbl_struct[],
               kintbl_struct[], rttbl_struct *, subcatch_struct[]);
 void InitChemState(double, double, double, const chemtbl_struct[], const rttbl_struct *, const ctrl_struct *,
-                   chmstate_struct *);
+                   chmstate_struct *, char[]);
 void Lookup(FILE *, const calib_struct *, chemtbl_struct[], kintbl_struct[], rttbl_struct *, subcatch_struct[]);
 int MatchWrappedKey(const char[], const char[]);
 void ParseCmdLineParam(int, char *[], char[]);
 void ParseLine(const char[], char[], double *);
-void PrintDailyResults(FILE *, int, double, int, const rttbl_struct *, const subcatch_struct[]);
-void PrintHeader(FILE *, int, const rttbl_struct *, const chemtbl_struct chemtbl[]);
+void PrintDailyResults(FILE *, int, int, int, double, int, const rttbl_struct *, const subcatch_struct[]);
+void PrintHeader(FILE *, int, int, int, const rttbl_struct *, const chemtbl_struct chemtbl[]);
 double ReactControl(const chemtbl_struct[], const kintbl_struct[], const rttbl_struct *, double, double, double,
                     double, double, double, double[], chmstate_struct *);
 void Reaction(int, int, double, const double[], const chemtbl_struct[], const kintbl_struct[],
@@ -281,14 +283,17 @@ double SoilTempFactor(double, double);
 double SoilMoistFactor(double, double, double);
 int SolveReact(double, const chemtbl_struct[], const kintbl_struct[], const rttbl_struct *, double, double,
                double, double, chmstate_struct *);
-int SolveSpeciation(const chemtbl_struct[], const ctrl_struct *, const rttbl_struct *, int, chmstate_struct *);
+int SolveSpeciation(const chemtbl_struct[], const ctrl_struct *, const rttbl_struct *, int, chmstate_struct *, char[]);
 void SortChem(char[MAXSPS][MAXSTRING], const int[], int, chemtbl_struct[]);
 void Speciation(int, const chemtbl_struct[], const ctrl_struct *, const rttbl_struct *, subcatch_struct[]);
 int SpeciesType(const char[], const char[]);
 void StreamReaction(int, int, int, double, const double[], const chemtbl_struct[], const kintbl_struct[],
                     const rttbl_struct *, subcatch_struct[]);
-void Diffusion(int, int, int, int, double, const chemtbl_struct[], const kintbl_struct[],
-               const rttbl_struct *, subcatch_struct[]);
+void SoilEfflux(int, int, const chemtbl_struct[], const kintbl_struct[],
+            const rttbl_struct *, subcatch_struct[], const ctrl_struct *);
+void StreamEfflux(int, int, const chemtbl_struct[], const kintbl_struct[],
+            const rttbl_struct *, subcatch_struct[], const ctrl_struct *);
+void AqueousEquivalent(const char *, char *);
 void StreamSpeciation(int, int, const chemtbl_struct[], const ctrl_struct *, const rttbl_struct *,
                       subcatch_struct[]);
 void SurfaceReaction(int, int, int, double, const double[], const chemtbl_struct[], const kintbl_struct[],
