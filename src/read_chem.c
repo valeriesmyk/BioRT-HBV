@@ -74,14 +74,14 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
 
     // added 2025-10-15
     NextLine(fp, cmdstr, &lno);
-    ReadParam(cmdstr, "SOIL_DIFFUSION", 'i', fn, lno, &ctrl->soil_diffusion);
+    ReadParam(cmdstr, "SOIL_GAS_EFFLUX", 'i', fn, lno, &ctrl->soil_efflux);
     switch (ctrl->sfreaction)
     {
     case 0:
-        biort_printf(VL_NORMAL, "  Soil gas diffusion disabled.\n");
+        biort_printf(VL_NORMAL, "  Soil gas efflux disabled.\n");
         break;
     case 1:
-        biort_printf(VL_NORMAL, "  Soil gas diffusion enabled. \n");
+        biort_printf(VL_NORMAL, "  Soil gas efflux enabled. \n");
         break;
         // under construction.
     default:
@@ -90,14 +90,14 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
 
     // added 2025-10-15
     NextLine(fp, cmdstr, &lno);
-    ReadParam(cmdstr, "STREAM_DIFFUSION", 'i', fn, lno, &ctrl->stream_diffusion);
+    ReadParam(cmdstr, "STREAM_GAS_EFFLUX", 'i', fn, lno, &ctrl->stream_efflux);
     switch (ctrl->sfreaction)
     {
     case 0:
-        biort_printf(VL_NORMAL, "  Stream gas diffusion disabled.\n");
+        biort_printf(VL_NORMAL, "  Stream gas efflux disabled.\n");
         break;
     case 1:
-        biort_printf(VL_NORMAL, "  Stream gas diffusion enabled. \n");
+        biort_printf(VL_NORMAL, "  Stream gas efflux enabled. \n");
         break;
         // under construction.
     default:
@@ -220,11 +220,14 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     biort_printf(VL_NORMAL, "\nSECONDARY SPECIES\n");
     biort_printf(VL_NORMAL, "  %d secondary species specified. \n", rttbl->num_ssc);
     FindLine(fp, "SECONDARY_SPECIES", &lno, fn);
+    printf("Here1, num ssc: %i\n", rttbl->num_ssc);
     for (i = 0; i < rttbl->num_ssc; i++)
     {
+        
         NextLine(fp, cmdstr, &lno);
         if (sscanf(cmdstr, "%s", chemtbl[rttbl->num_stc + i].name) != 1)
         {
+
             biort_printf(VL_ERROR, "Error reading secondary_species in %s near Line %d.\n", fn, lno);
         }
 
@@ -240,6 +243,7 @@ void ReadChem(const char dir[], ctrl_struct *ctrl, rttbl_struct *rttbl, chemtbl_
     biort_printf(VL_NORMAL, "\nMINERAL KINETIC REACTIONS\n");
     biort_printf(VL_NORMAL, "  %d mineral kinetic reaction(s) specified. \n", rttbl->num_mkr);
     FindLine(fp, "MINERAL_KINETICS", &lno, fn);
+    printf("Here3\n");
 
     for (i = 0; i < rttbl->num_mkr; i++)
     {
