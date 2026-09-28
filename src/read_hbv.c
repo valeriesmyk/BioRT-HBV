@@ -140,7 +140,7 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
             //
             //  HBV Light outputs SUZ and SLZ with low precision (one decimal digit), and does not output percolation
             //  rate. Therefore, SUZ, SLZ, and percolation rate are calculated using Equations (1), (4), and (8).
-            subcatch[ksub].ws[kstep][SURFACE] = subcatch[ksub].q[kstep][Q0];
+            subcatch[ksub].ws[kstep][SURFACE] = subcatch[ksub].res_sf;
             subcatch[ksub].ws[kstep][UZ] = subcatch[ksub].q[kstep][Q1] / subcatch[ksub].k1 -
                                            (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1]);
             subcatch[ksub].ws[kstep][LZ] = subcatch[ksub].q[kstep][Q2] / subcatch[ksub].k2 -
@@ -156,7 +156,6 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
         // Add 1. residual moisture to LZ & UZ and 2. SM to UZ
         for (kstep = 0; kstep < *nsteps; kstep++)
         {
-            // subcatch[ksub].ws[kstep][SURFACE] += subcatch[ksub].res_surface;   // 2021-05-14
             subcatch[ksub].ws[kstep][UZ] += subcatch[ksub].res_uz;
             subcatch[ksub].ws[kstep][LZ] += subcatch[ksub].res_lz;
             subcatch[ksub].ws[kstep][UZ] += subcatch[ksub].ws[kstep][SM];
@@ -164,10 +163,11 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
         }
         for (kstep = 0; kstep < *nsteps; kstep++)
         {
-            // if (subcatch[ksub].ws[kstep][SURFACE] > (subcatch[ksub].d_surface * subcatch[ksub].porosity_surface))
-            //{
-            // biort_printf(VL_NORMAL, "\nWater storage in SURFACE exceeds maximum water storage capacity at line %d.\n", kstep);
-            //}
+            if (subcatch[ksub].ws[kstep][SURFACE] > (subcatch[ksub].d_surface * subcatch[ksub].porosity_sf))
+            {
+                biort_printf(VL_NORMAL, "\nWater storage in SURFACE exceeds maximum water storage capacity at line %d.\n", kstep);
+            }
+
             if (subcatch[ksub].ws[kstep][UZ] > (subcatch[ksub].d_uz * subcatch[ksub].porosity_uz))
             {
                 biort_printf(VL_ERROR, "\nWater storage in UZ exceeds maximum water storage capacity at line %d.\n", kstep);
@@ -179,9 +179,9 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
                 exit(EXIT_FAILURE);
             }
             // 2025-03-02
+
             if ((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) > (subcatch[ksub].d_stream * subcatch[ksub].porosity_stream))
             {
-
                 biort_printf(VL_ERROR, "\nWater storage in STREAM exceeds maximum water storage capacity at line %d.\n", kstep);
                 exit(EXIT_FAILURE);
             }
@@ -201,7 +201,7 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
                     for (kstep = 0; kstep < *nsteps; kstep++)
                     {
                         subcatch[ksub].ws[(i * *nsteps) + kstep][SNOW] = subcatch[ksub].ws[kstep][SNOW];
-                        // subcatch[ksub].ws[(i * *nsteps)+kstep][SURFACE] = subcatch[ksub].ws[kstep][SURFACE];
+                        subcatch[ksub].ws[(i * *nsteps)+kstep][SURFACE] = subcatch[ksub].ws[kstep][SURFACE];
                         subcatch[ksub].ws[(i * *nsteps) + kstep][UZ] = subcatch[ksub].ws[kstep][UZ];
                         subcatch[ksub].ws[(i * *nsteps) + kstep][LZ] = subcatch[ksub].ws[kstep][LZ];
                         subcatch[ksub].ws[(i * *nsteps) + kstep][STREAM] = subcatch[ksub].ws[kstep][STREAM]; // 2025-10-15
