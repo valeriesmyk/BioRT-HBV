@@ -7,6 +7,7 @@
 //   C * V - C_0 * V_0 = C_in * Q_in - C * Q_out + F.
 // Thus,
 //   C = (C_in * Qin + F + C0 * V0) / (V + Q_out).
+
 void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rttbl, const ctrl_struct *ctrl, subcatch_struct subcatch[])
 {
     int ksub;
@@ -20,6 +21,11 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
         // Transport for primary species
         for (kspc = 0; kspc < rttbl->num_spc; kspc++)
         {
+
+
+            SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[SURFACE], "SURFACE");
+
+
             // Precipitation
             if (ctrl->precipchem == 0) // constant precipitation chemistry mode
             {
@@ -50,6 +56,7 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
             {
                 conc_temp = ZERO_CONC;
             }
+
             else if (ctrl->precipchem == 0) // constant precipitation chemistry mode
             {
                 subcatch[ksub].chms[UZ].tot_mol[kspc] += ((conc_temp * subcatch[ksub].q[step][snowmelt]) + (subcatch[ksub].prcp_conc[kspc] * subcatch[ksub].q[step][Prain]));
@@ -63,21 +70,26 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
                             (subcatch[ksub].q[step][snowmelt] + subcatch[ksub].q[step][Prain]);
             }
 
-            subcatch[ksub].chms[SURFACE].tot_conc[kspc] = conc_temp;
+            
+            
+            // 2026-09-25: Mix current surface zone concentrations in passive water storage with incoming precipitation chemistry
+            // make sure of the logic of this
+            subcatch[ksub].chms[SURFACE].tot_conc[kspc]  = ((conc_temp * subcatch[ksub].q[step][Q0]) + (subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].ws[step][SURFACE] )) / (subcatch[ksub].ws[step][SURFACE] +  subcatch[ksub].q[step][Q0]);
+
 
             // Q0
-            subcatch[ksub].chms[UZ].tot_mol[kspc] -= conc_temp * subcatch[ksub].q[step][Q0];
-            // subcatch[ksub].chms[STREAM].tot_mol[kspc] = conc_temp * subcatch[ksub].q[step][Q0];
+            subcatch[ksub].chms[UZ].tot_mol[kspc] -= subcatch[ksub].chms[SURFACE].tot_conc[kspc]  * subcatch[ksub].q[step][Q0];
 
             // 2025-09-26: made Q0 add moles of solute to stream zone instead of replace previous time step's conc/moles
-            subcatch[ksub].chms[STREAM].tot_mol[kspc] += conc_temp * subcatch[ksub].q[step][Q0]; //-subcatch[ksub].chms[UZ].sec_conc[kssc] * subcatch[ksub].q[step][Q0] * rttbl->conc_contrib[kspc][rttbl->num_stc+kssc];
+            subcatch[ksub].chms[STREAM].tot_mol[kspc] += subcatch[ksub].chms[SURFACE].tot_conc[kspc]  * subcatch[ksub].q[step][Q0]; //-subcatch[ksub].chms[UZ].sec_conc[kssc] * subcatch[ksub].q[step][Q0] * rttbl->conc_contrib[kspc][rttbl->num_stc+kssc];
 
             // Temporary concentration in UZ
             subcatch[ksub].chms[UZ].tot_conc[kspc] = subcatch[ksub].chms[UZ].tot_mol[kspc] /
                                                      (subcatch[ksub].ws[step][UZ] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][PERC]);
         }
 
-        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[UZ]);
+        
+        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[UZ], "SHALLOW");
 
         for (kspc = 0; kspc < rttbl->num_spc; kspc++)
         {
@@ -110,7 +122,7 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
                                                      (subcatch[ksub].ws[step][LZ] + subcatch[ksub].q[step][Q2]);
         }
 
-        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[LZ]);
+        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[LZ], "DEEP");
 
         for (kspc = 0; kspc < rttbl->num_spc; kspc++)
         {
@@ -166,14 +178,309 @@ void UpdatePrimConc(int nsub, const rttbl_struct *rttbl, const ctrl_struct *ctrl
     {
         for (kspc = 0; kspc < rttbl->num_spc; kspc++)
         {
+
             subcatch[ksub].chms[SNOW].prim_conc[kspc] = subcatch[ksub].chms[SNOW].tot_conc[kspc];
-            subcatch[ksub].chms[SURFACE].prim_conc[kspc] = subcatch[ksub].chms[SURFACE].tot_conc[kspc];
+            
             if (ctrl->transpt == TRANSPORT_ONLY)
             {
                 subcatch[ksub].chms[UZ].prim_conc[kspc] = subcatch[ksub].chms[UZ].tot_conc[kspc];
                 subcatch[ksub].chms[LZ].prim_conc[kspc] = subcatch[ksub].chms[LZ].tot_conc[kspc];
             }
+            if (ctrl -> sfreaction == 0) {
+                subcatch[ksub].chms[SURFACE].prim_conc[kspc] = subcatch[ksub].chms[SURFACE].tot_conc[kspc];
+            }
             subcatch[ksub].chms[STREAM].prim_conc[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
         }
     }
+}
+
+
+
+
+void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
+            const kintbl_struct kintbl[], const rttbl_struct *rttbl, subcatch_struct subcatch[], const ctrl_struct *ctrl)
+{
+
+    int i;
+    int j;
+    double discharge_fraction; // proportion of max allowable discharge volume, L/L
+    double atmos_T;            // Atmospheric temperature, Kelvin
+    double stream_conc;        // mol / m3 water
+    double atmos_conc;         // mol / m3 air
+    double T_dependence;
+    double Q_dependence;
+    char aqueousString[50];
+    int kspc;
+
+    for (int ksub = 0; ksub < nsub; ksub++)
+    {
+
+        for (kspc = 0; kspc < MAXSPS; kspc++)
+        {
+                subcatch[ksub].efflux_rate[STREAM][kspc] = BADVAL; // Set efflux rate to -999
+        }
+
+
+        // iterate through all minerals
+        for (i = 0; i < rttbl->num_min; i++)
+        {
+            // if the mineral is a gas (i.e. has a (g) or (*g) suffix), then calculate efflux
+            if (FindGas(chemtbl[i + rttbl->num_stc - rttbl->num_min].name) > 0)
+            {
+                // proxy for discharge volume which affects degree of stream gas diffusion - calculate in the same way as soil water saturation
+                discharge_fraction = (subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) / (subcatch[ksub].d_stream * subcatch[ksub].porosity_stream);
+                atmos_T = subcatch[ksub].tmp[kstep];                                                   // current atmospheric temperature, C
+                T_dependence = SoilTempFactor(kintbl[i].q10_stream_evasion, atmos_T);                                 // Q10 temperature dependence
+                Q_dependence = SoilMoistFactor(discharge_fraction, kintbl[i].Q_thld, kintbl[i].Q_exp); // Stream saturation dependency
+                // find aqueous form of the gas, populate aqueousString with this name
+                // e.g. CO2(*g) --> CO2(aq)
+                // e.g. CH4(g) --> CH4(aq)
+                AqueousEquivalent(chemtbl[i + rttbl->num_stc - rttbl->num_min].name, aqueousString);
+                // try to find aqueous equivalent in the list of primary and secondary species
+                if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) < 0)
+                {
+                    biort_printf(VL_ERROR, "Error finding %s, the aqueous equivalent of gas species, cannot calculate rate of %s gas diffusion in stream\n", aqueousString, chemtbl[i + rttbl->num_stc - rttbl->num_min].name);
+                    exit(EXIT_FAILURE);
+                }
+
+                // find stream concentration
+                // in a different location if the aqueous species is a secondary species or primary species
+                if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) >= rttbl->num_stc)
+                {
+                    stream_conc = subcatch[ksub].chms[STREAM].sec_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) - rttbl->num_stc]; // mol / L
+                }
+                else
+                {
+                    stream_conc = subcatch[ksub].chms[STREAM].prim_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]; // mol / L
+                }
+                // find atmospheric concentration of the gas (ppm), convert to units of mol/L using Henry's Law constant
+                // ppm / 1e6 * atmospheric concentration of the gas ( 1 atm) * Henry's law constant for the gas (at 25 C)
+                atmos_conc = (kintbl[i].atmos_conc / 1e6) * kintbl[i].K_henry;
+
+                // convert concentration of aqueous species from mol/L to mol/m3
+                // stream_conc = stream_conc * 1000;
+                // atmos_conc = atmos_conc * 1000;
+
+                // Fick's Law of diffusion
+                // rate of gas efflux = k (gas transfer velocity)) * dC  * f(T) * f(Sw) = [mol m-2 timestep-1]
+                // k (m / timestep)
+                // C (mol / m3)
+                subcatch[ksub]
+                    .efflux_rate[STREAM][i] = kintbl[i].k_stream * (stream_conc - atmos_conc) * Q_dependence * T_dependence; // mol m-2 timestep-1
+
+                // if the aqueous species is a secondary species, we need to update the total concentration of all of the
+                // primary species that it contributes to.
+                if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) >= rttbl->num_stc)
+                {
+                    // iterate through all primary species
+                    for (j = 0; j < rttbl->num_stc - rttbl->num_min; j++)
+                    {
+                        // if the secondary species contributes to the primary species:
+                        if (rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] > 0)
+                        {
+                            // Subtract total concentration lost to efflux * stoichiometric contribution to primary species total concentration
+                            // Divide efflux rate (mol/m2/d) by depth (mol/m3/d) and convert to mol/L/d by dividing by 1000.
+                            // Here, the efflux rate is implicitly multiplied by 1 timestep unit (d)
+                    
+                            subcatch[ksub].chms[STREAM].tot_conc[j] -= (((subcatch[ksub].efflux_rate[STREAM][i] /  (subcatch[ksub].d_stream / 1000)) / 1000) * rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]);
+                            // Set primary species concentration to low value if it dips below zero.
+                            if (subcatch[ksub].chms[STREAM].tot_conc[j] < 0.0)
+                            {
+                                subcatch[ksub].chms[STREAM].tot_conc[j] = 1e-10;
+                            }
+                            // Calculate total stream concentration by dividing total moles by total water volume in the stream
+                            // at each timestep total volume is Q0+Q1+Q2+passive stream storage
+                            subcatch[ksub].chms[STREAM].tot_mol[j] = subcatch[ksub].chms[STREAM].tot_conc[j] * (subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]);
+                        }
+                        
+                        
+                    }
+                }
+
+
+                else
+                {
+                    // if the aqueous gas is a primary species, simply subtract total moles lost directly.
+                    subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] -= ((subcatch[ksub].efflux_rate[STREAM][i] /  (subcatch[ksub].d_stream / 1000)) / 1000);
+                    if (subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] < 0.0)
+                    {
+                        subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] = 1e-10;
+                    }
+                    subcatch[ksub].chms[STREAM].tot_mol[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] = subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] * (subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]);
+                }
+
+            }
+        }
+        // Speciate to obtain updated concentrations of all primary and secondary species.
+        StreamSpeciation(kstep, nsub, chemtbl, ctrl, rttbl, subcatch);
+    }
+    return;
+}
+
+
+
+
+
+void SoilEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
+            const kintbl_struct kintbl[], const rttbl_struct *rttbl, subcatch_struct subcatch[], const ctrl_struct *ctrl)
+{
+
+    int i;
+    int j;
+    double satn;               // soil water saturation, L/L
+    double atmos_T;            // Atmospheric temperature, Kelvin
+    double soil_conc;          // mol / m3 air
+    double atmos_conc;         // mol / m3 air
+    double T_dependence;
+    double Sw_dependence;
+    char aqueousString[50];
+    int kspc;
+
+    for (int ksub = 0; ksub < nsub; ksub++)
+    {
+
+        for (kspc = 0; kspc < MAXSPS; kspc++)
+        {
+            subcatch[ksub].efflux_rate[UZ][kspc] = BADVAL; // Set reaction rate to -999
+        }
+
+        // iterate through all minerals
+        for (i = 0; i < rttbl->num_min; i++)
+        {
+            // if any of the minerals are a gas (i.e. has a (g) or (*g) suffix), then calculate efflux
+            if (FindGas(chemtbl[i + rttbl->num_stc - rttbl->num_min].name) > 0)
+            {
+
+                satn = subcatch[ksub].ws[kstep][UZ] / (subcatch[ksub].d_uz * subcatch[ksub].porosity_uz); // water saturation
+                atmos_T = subcatch[ksub].tmp[kstep];                                                      // current atmospheric temperature, C
+                T_dependence = SoilTempFactor(kintbl[i].q10_soil_efflux, atmos_T);                                    // Q10 temperature dependence
+                Sw_dependence = SoilMoistFactor(satn, kintbl[i].sw_thld, kintbl[i].sw_exp);               // Soil saturation dependency
+
+                // find aqueous form of the gas, populate aqueousString with this name
+                // e.g. CO2(*g) --> CO2(aq)
+                // e.g. CH4(g) --> CH4(aq)
+                AqueousEquivalent(chemtbl[i + rttbl->num_stc - rttbl->num_min].name, aqueousString);
+
+                // try to find aqueous equivalent in the list of primary and secondary species
+                if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) < 0)
+                {
+                    biort_printf(VL_ERROR, "Error finding %s, the aqueous equivalent of gas species. Cannot calculate rate of %s gas effluxes in upper zone\n", aqueousString, chemtbl[i + rttbl->num_stc - rttbl->num_min].name);
+                    exit(EXIT_FAILURE);
+                }
+
+                // find stream concentration
+                // in a different location if the aqueous species is a secondary species or primary species
+                if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) >= rttbl->num_stc)
+                {
+                    soil_conc = subcatch[ksub].chms[UZ].sec_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) - rttbl->num_stc]; // mol / L
+                }
+                else
+                {
+                    soil_conc = subcatch[ksub].chms[UZ].prim_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]; // mol / L
+                }
+                // find atmospheric concentration of the gas (ppm), convert to units of mol/L using Henry's Law constant
+                // ppm / 1e6 * atmospheric concentration of the gas ( 1 atm) * Henry's law constant for the gas (at 25 C)
+                atmos_conc = (kintbl[i].atmos_conc / 1e6) * kintbl[i].K_henry;
+
+                // convert concentration of aqueous species from mol/L to mol/m3
+                soil_conc = soil_conc * 1000;
+                atmos_conc = atmos_conc * 1000;
+
+                // Fick's Law of diffusion
+                // rate of gas efflux = D (diffusion coefficient) * (dC  / dz) * f(T) * f(Sw) = [mol m-1 timestep-1]
+                // D (m^2 / timestep)
+                // C (mol / m3)
+                subcatch[ksub]
+                    .efflux_rate[UZ][i] = kintbl[i].D_soil * ((soil_conc - atmos_conc) / (subcatch[ksub].d_uz / 1000)) * Sw_dependence * T_dependence; // mol m-2 timestep-1
+                
+                
+                    if (subcatch[ksub].ws[kstep][SNOW] > 0.0) {
+                    subcatch[ksub].efflux_rate[UZ][i] = kintbl[i].D_soil * ((soil_conc - atmos_conc) / ((subcatch[ksub].d_uz + subcatch[ksub].ws[kstep][SNOW]) / 1000)) * Sw_dependence * T_dependence; // mol m-2 timestep-1
+                }
+
+                // if the aqueous species is a secondary species, we need to update the total concentration of all of the
+                // primary species that it contributes to.
+                if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) >= rttbl->num_stc)
+                {
+                    // iterate through all primary species
+                    for (j = 0; j < rttbl->num_stc - rttbl->num_min; j++)
+                    {
+
+                        // if the secondary species contributes to the primary species:
+                        if (rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] > 0)
+                        {
+                            // Subtract total concentration lost to efflux * stoichiometric contribution to primary species total concentration
+                            // Divide efflux rate (mol/m2/d) by depth (mol/m3/d) and convert to mol/L/d by dividing by 1000.
+                            // Here, the efflux rate is implicitly multiplied by 1 timestep unit (d)
+                    
+                            subcatch[ksub].chms[UZ].tot_conc[j] -= (((subcatch[ksub].efflux_rate[UZ][i] /  (subcatch[ksub].d_uz / 1000)) / 1000) * rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]);
+
+                            // Set primary species concentration to low value if it dips below zero.
+                            if (subcatch[ksub].chms[UZ].tot_conc[j] < 0.0)
+                            {
+                                subcatch[ksub].chms[UZ].tot_conc[j] = 1e-10;
+                            }
+                            // Calculate total UZ concentration by dividing total moles by total water storage in the UZ
+                            subcatch[ksub].chms[UZ].tot_mol[j] = subcatch[ksub].chms[UZ].tot_conc[j] * (subcatch[ksub].ws[kstep][UZ]);
+                        }
+                    }
+                }
+                else
+                {
+                    // if the aqueous gas is a primary species, simply subtract total moles lost directly.
+                    subcatch[ksub].chms[UZ].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] -= ((subcatch[ksub].efflux_rate[UZ][i] /  (subcatch[ksub].d_uz / 1000)) / 1000);
+                    if (subcatch[ksub].chms[UZ].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] < 0.0)
+                    {
+                        subcatch[ksub].chms[UZ].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] = 1e-10;
+                    }
+                    subcatch[ksub].chms[UZ].tot_mol[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] = subcatch[ksub].chms[UZ].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] * subcatch[ksub].ws[kstep][UZ];
+                }
+            }
+        }
+        // Speciate to obtain updated concentrations of all primary and secondary species.
+        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[UZ], "SHALLOW");
+    }
+
+    return;
+}
+
+void AqueousEquivalent(const char *input, char *output)
+{
+    const char *start = input;
+
+    // Add opening quote
+    *output++ = '\'';
+
+    // Skip leading quote if present
+    if (*start == '\'')
+    {
+        start++;
+    }
+
+    // Skip leading backslash if present
+    if (*start == '\\')
+    {
+        start++;
+    }
+
+    // Find first '('
+    const char *paren = strchr(start, '(');
+
+    size_t len;
+
+    if (paren != NULL)
+    {
+        len = paren - start;
+    }
+    else
+    {
+        len = strlen(start);
+    }
+
+    // Copy chemical formula
+    strncpy(output, start, len);
+    output += len;
+
+    // Add "(aq)"
+    strcpy(output, "(aq)\'");
 }
