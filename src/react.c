@@ -11,24 +11,20 @@ void SurfaceReaction(int kstep, int nsub, int ctrl_sfreaction, double stepsize, 
     double depth;
     double porosity;
     double Zw;
+    chmstate_struct chms_pre; 
 
     for (ksub = 0; ksub < nsub; ksub++)
     {
-        if ((ctrl_sfreaction == 1) & (subcatch[ksub].ws[kstep][SURFACE] > 0.0))
+        if ((ctrl_sfreaction == 1) && ((subcatch[ksub].ws[kstep][SURFACE] + subcatch[ksub].q[kstep][Q0]) > 0.0))
         {
 
-            for (kspc = 0; kspc < rttbl->num_spc; kspc++)
-            {
-                subcatch[ksub].chms[STREAM].tot_mol[kspc] -= subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].q[kstep][Q0];
-                subcatch[ksub].chms[SURFACE].tot_mol[kspc] += subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].q[kstep][Q0];
-            }
-
-            
+            chms_pre = subcatch[ksub].chms[SURFACE]; 
 
             temp = subcatch[ksub].tmp[kstep];
             porosity = subcatch[ksub].porosity_sf;
-            depth = subcatch[ksub].d_surface;                        // subcatch[ksub].ws[kstep][SURFACE];
+            depth = subcatch[ksub].d_surface;              
             satn = (subcatch[ksub].ws[kstep][SURFACE] + subcatch[ksub].q[kstep][Q0])  / (porosity * depth); // updated 2025-10-22, previously 1.
+            satn = MIN(satn, 1.0);
             Zw = 0;
 
             for (kspc = 0; kspc < MAXSPS; kspc++)
@@ -36,32 +32,34 @@ void SurfaceReaction(int kstep, int nsub, int ctrl_sfreaction, double stepsize, 
                 subcatch[ksub].react_rate[SURFACE][kspc] = BADVAL; // Set reaction rate to -999
             }
 
+
+            
             substep = ReactControl(chemtbl, kintbl, rttbl, stepsize, porosity, depth, satn, temp, Zw,
-                                   subcatch[ksub].react_rate[SURFACE], &subcatch[ksub].chms[SURFACE]);
+                                subcatch[ksub].react_rate[SURFACE], &subcatch[ksub].chms[SURFACE]);
 
 
 
             if (substep < 0.0)
             {
                 biort_printf(VL_NORMAL, "%f %s zone reaction failed with a substep of %.1lf s.\n",
-                             steps[kstep], "SURFACE", -substep);
+                            steps[kstep], "SURFACE", -substep);
+                subcatch[ksub].chms[SURFACE] = chms_pre;
+                
             }
             if (substep > 0.0)
             {
                 biort_printf(VL_VERBOSE, "%f %s zone reaction passed with a minimum step of %.1lf s.\n",
-                             steps[kstep], "SURFACE", substep);
+                            steps[kstep], "SURFACE", substep);
             }
 
             for (kspc = 0; kspc < rttbl->num_spc; kspc++)
             {
-                subcatch[ksub].chms[STREAM].tot_mol[kspc] += subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].q[kstep][Q0];
-                subcatch[ksub].chms[SURFACE].tot_mol[kspc] -=  subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].q[kstep][Q0];
-                subcatch[ksub].chms[SURFACE].tot_conc[kspc] =  subcatch[ksub].chms[SURFACE].tot_mol[kspc] / subcatch[ksub].ws[kstep][SURFACE];
-
+                subcatch[ksub].chms[STREAM].tot_mol[kspc] += (subcatch[ksub].chms[SURFACE].tot_conc[kspc] - chms_pre.tot_conc[kspc]) * subcatch[ksub].q[kstep][Q0];
+                subcatch[ksub].chms[SURFACE].tot_mol[kspc] = subcatch[ksub].chms[SURFACE].tot_conc[kspc] * subcatch[ksub].ws[kstep][SURFACE]; 
                 subcatch[ksub].chms[STREAM].tot_conc[kspc] = (subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2] > 0.0)
-                                                                 ? (subcatch[ksub].chms[STREAM].tot_mol[kspc] /
+                                                                ? (subcatch[ksub].chms[STREAM].tot_mol[kspc] /
                                                                     (subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]))
-                                                                 : ZERO_CONC;
+                                                                : ZERO_CONC;
             }
         }
         else
@@ -79,7 +77,6 @@ void StreamReaction(int kstep, int nsub, int ctrl_streamreaction, double stepsiz
 {
     int ksub;
     int kspc;
-    int kssc;
     double satn;
     double temp;
     double substep;
@@ -90,13 +87,14 @@ void StreamReaction(int kstep, int nsub, int ctrl_streamreaction, double stepsiz
     for (ksub = 0; ksub < nsub; ksub++)
     {
 
-        if (((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) > 0.0) & (ctrl_streamreaction == 1) & (ctrl_streamreaction == 1))
+        if (((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) > 0.0) & (ctrl_streamreaction == 1))
         {
 
             temp = subcatch[ksub].tmp[kstep];
             porosity = subcatch[ksub].porosity_stream;
             depth = subcatch[ksub].d_stream;
             satn = (subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) / (porosity * depth);
+            satn = MIN(satn, 1.0);
             Zw = 0;
 
             for (kspc = 0; kspc < MAXSPS; kspc++)
@@ -125,13 +123,12 @@ void StreamReaction(int kstep, int nsub, int ctrl_streamreaction, double stepsiz
                 subcatch[ksub].react_rate[STREAM][kspc] = ZERO_CONC; // Set reaction rate to 0
             }
         }
-
         for (kspc = 0; kspc < rttbl->num_spc; kspc++)
         {
-
             // Transport of moles out of system with streamflow, leaving only stream passive water storage behind
             subcatch[ksub].chms[STREAM].tot_mol[kspc] -= (subcatch[ksub].chms[STREAM].tot_conc[kspc] * (subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]));
         }
+
     }
 }
 
@@ -230,6 +227,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
     int min_pos;
     int pivot_flg;
     double monodterm = 1.0, inhibterm = 1.0;
+    double gradient = 1.0;
     double residue[MAXSPS];
     double residue_t[MAXSPS];
     double tmpconc[MAXSPS];
@@ -249,6 +247,9 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
     double imat;
     double iroot;
     double temp_keq;
+    double henrys_constant;
+    double volume_fraction_gas;
+    double aqueous_conc;
     double adh;
     double bdh;
     double bdt;
@@ -260,6 +261,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
     const int SUFEFF = 1;
     const double TMPPRB = 1.0E-2;
     const double TMPPRB_INV = 1.0 / TMPPRB;
+    char aqueousString[50];
 
     inv_sat = 1.0 / satn; // inv_sat(L of porous space/L of water)= 1/sat(L of water/L of porous space)
 
@@ -296,11 +298,12 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
         rate_spe[i] = 0.0;
     }
 
+
     for (i = 0; i < rttbl->num_mkr + rttbl->num_akr; i++)
     {
         min_pos = kintbl[i].position - rttbl->num_stc + rttbl->num_min;
 
-        if (kintbl[i].type == TST)
+        if (kintbl[i].type == TST) 
         {
             iap[i] = 0.0;
             for (j = 0; j < rttbl->num_stc; j++)
@@ -322,10 +325,7 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             //   area: m2 of min/ L of porous media
             //   rate: mol/m2 of min/s6
             //   dependency: dimensionless
-            // if (i == 4)
-            // {
-            // printf("Log10 area: %f, Log10 k: %f, log dep: %f, (1-IAP/Keq): %f\n", log10(area[min_pos]), kintbl[i].rate, log10(dependency[i]), (1.0 - iap[i] / temp_keq));
-            // }
+
             rate_pre[i] = area[min_pos] * pow(10, kintbl[i].rate) * dependency[i] * (1.0 - iap[i] / temp_keq) * ftemp[min_pos] * fsw[min_pos] * fzw[min_pos];
         }
         else if (kintbl[i].type == MONOD)
@@ -349,12 +349,40 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
             // Based on CrunchTope
             rate_pre[i] = area[min_pos] * pow(10, kintbl[i].rate) * monodterm * inhibterm * ftemp[min_pos] * fsw[min_pos] * fzw[min_pos];
         }
+        else if  (kintbl[i].type == GAS_EXCHANGE) 
+        {
+
+            gradient = 1.0; // re-set for new species
+            // aqueous_conc = chms->sec_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) - rttbl->num_stc];
+            henrys_constant =  chms->ssa[i + rttbl->num_stc - rttbl->num_min];
+
+            // AqueousEquivalent(chemtbl[i + rttbl->num_stc - rttbl->num_min].name, aqueousString);
+
+            iap[i] = 0.0;
+            for (j = 0; j < rttbl->num_stc ; j++)
+            {
+
+                iap[i] += log10(chms->prim_actv[j]) * rttbl->dep_kin[i][j];
+            }
+            iap[i] = pow(10, iap[i]); // concentration of aqueous form 
+
+            volume_fraction_gas = ((chms->prim_conc[i + rttbl->num_stc - rttbl->num_min] /  porosity) / (1 - satn)  ) * chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000; // L gas /L air of gas form
+
+            // printf("Find chem: %i, Conc aqueous CO2 UZ: %f\n", FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) -  rttbl->num_stc, chms->sec_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) - rttbl->num_stc]);
+ 
+            
+            gradient *= (volume_fraction_gas * henrys_constant) - iap[i];
+     
+            rate_pre[i] =  pow(10, kintbl[i].rate) * gradient * ftemp[min_pos] * fsw[min_pos] * fzw[min_pos];
+        }
 
         for (j = 0; j < rttbl->num_stc; j++)
         {
             rate_spe[j] += rate_pre[i] * rttbl->dep_kin[i][j];
         }
+        
     }
+
 
     for (i = 0; i < rttbl->num_mkr + rttbl->num_akr; i++)
     {
@@ -749,4 +777,10 @@ double WTDepthFactor(double Zw, double n_alpha)
     double fzw;
     fzw = (n_alpha == 0) ? 1 : exp(-fabs(n_alpha) * pow(Zw, n_alpha / fabs(n_alpha)));
     return fzw;
+}
+
+double StreamAreaFactor(double q, double area_alpha, double area_beta) {
+    double stream_area;
+    stream_area = area_alpha * pow(q, area_beta);
+    return stream_area;
 }
