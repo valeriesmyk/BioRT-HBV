@@ -237,9 +237,20 @@ void Speciation(int nsub, const chemtbl_struct chemtbl[], const ctrl_struct *ctr
 
     for (ksub = 0; ksub < nsub; ksub++)
     {
-        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[SURFACE], "SURFACE");
+        if (ctrl->sfreaction == 0) {
+            SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[SURFACE], "SURFACE");
+        }
         SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[UZ], "SHALLOW");
         SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[LZ], "DEEP");
+    }
+}
+
+void ShallowSpeciation(int nsub, const chemtbl_struct chemtbl[], const ctrl_struct *ctrl, const rttbl_struct *rttbl, subcatch_struct subcatch[]) 
+{
+    int ksub;
+    for (ksub = 0; ksub < nsub; ksub++)
+    {
+        SolveSpeciation(chemtbl, ctrl, rttbl, 0, &subcatch[ksub].chms[UZ], "SHALLOW");
     }
 }
 
@@ -262,13 +273,13 @@ void StreamSpeciation(int step, int nsub, const chemtbl_struct chemtbl[], const 
                     subcatch[ksub].chms[STREAM].prim_actv[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
                     subcatch[ksub].chms[STREAM].prim_conc[kspc] = subcatch[ksub].chms[STREAM].tot_conc[kspc];
                 }
-                else
-                {
-                    subcatch[ksub].chms[STREAM].tot_conc[kspc] = ZERO_CONC;
-                    subcatch[ksub].chms[STREAM].prim_conc[kspc] = ZERO_CONC;
-                    subcatch[ksub].chms[STREAM].prim_actv[kspc] = ZERO_CONC;
-                    subcatch[ksub].chms[STREAM].tot_mol[kspc] = 0.0;
-                }
+                // else
+                // {
+                //     subcatch[ksub].chms[STREAM].tot_conc[kspc] = ZERO_CONC;
+                //     subcatch[ksub].chms[STREAM].prim_conc[kspc] = ZERO_CONC;
+                //     subcatch[ksub].chms[STREAM].prim_actv[kspc] = ZERO_CONC;
+                //     subcatch[ksub].chms[STREAM].tot_mol[kspc] = 0.0;
+                // }
             }
 
             for (kspc = 0; kspc < rttbl->num_ssc; kspc++)
