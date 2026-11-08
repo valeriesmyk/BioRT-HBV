@@ -694,6 +694,10 @@ void ReadMinKin(FILE *fp, int num_stc, double calval, int *lno, char cmdstr[], c
                 {
                     kintbl->type = MONOD;
                 }
+                else if (strcmp(label, "GasExchange") == 0)
+                {
+                    kintbl->type = GAS_EXCHANGE;
+                }
             }
             else
             {
