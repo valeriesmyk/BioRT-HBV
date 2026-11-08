@@ -10,8 +10,8 @@ int main(int argc, char *argv[])
     int nsub = 1;            // number of sub-catchments
     int nsteps;              // number of simulation steps
     double *steps;           // simulation steps
-    int nsteps_numexp;       // number of simulation steps
-    double *steps_numexp;    // simulation steps
+    int nsteps_numexp = 0;   // number of simulation steps
+    double *steps_numexp = NULL;  // simulation steps
     int kstep;               // loop index
     int kcycle;              // loop index
     time_t rawtime;
@@ -31,6 +31,9 @@ int main(int argc, char *argv[])
     // Allocate
     subcatch = (subcatch_struct *)malloc(nsub * sizeof(subcatch_struct));
     subcatch_numexp = (subcatch_struct *)malloc(nsub * sizeof(subcatch_struct));
+
+    memset(subcatch, 0, nsub * sizeof(subcatch_struct));
+    memset(subcatch_numexp, 0, nsub * sizeof(subcatch_struct));
 
     calib.rate = 0.0;
     calib.xsorption = 0.0;
@@ -52,7 +55,7 @@ int main(int argc, char *argv[])
     // 2025-11-06: reading in diffusion parameters from efflux.txt
     if ((ctrl.soil_efflux == 1) | (ctrl.stream_efflux == 1))
     {
-        ReadEfflux(dir, &rttbl, chemtbl, kintbl);
+        ReadEfflux(dir, &rttbl, chemtbl, kintbl, ctrl.soil_efflux, ctrl.stream_efflux);
     }
 
     // Read time-series precipitation chemistry if defined in chem.txt  2021-05-20
@@ -60,6 +63,8 @@ int main(int argc, char *argv[])
     {
         ReadPrecipChem(dir, nsub, ctrl.step_size, &nsteps, &steps, subcatch, rttbl.num_stc, chemtbl, 0);
     }
+
+
 
     if (ctrl.precipchem_numexp == 1)
     {
@@ -87,6 +92,7 @@ int main(int argc, char *argv[])
     PrintHeader(fp, ctrl.transpt, ctrl.soil_efflux, ctrl.stream_efflux, &rttbl, chemtbl);
 
     biort_printf(VL_NORMAL, "\nHBV-BioRT %s simulation started.\n", dir);
+
 
     // Loop through forcing cycles
     for (kcycle = 0; kcycle <= ctrl.recycle; kcycle++)
@@ -124,15 +130,15 @@ int main(int argc, char *argv[])
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
 
 
-            // if (kstep < 2) {
+            // if (kstep < 10) {
             //     for (int kspc = 0; kspc < rttbl.num_spc; kspc++)
             //     {
                     
-            //         printf("(after sf react) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[STREAM].tot_conc[kspc]);
+            //         printf("(after sf react) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[UZ].tot_conc[kspc]);
             //     }
             // }
             if (ctrl.soil_efflux == EFFLUX_ON) {
-                ShallowSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch);
+                ShallowSpeciation(nsub, chemtbl, &ctrl, &rttbl, subcatch);
                 SoilEfflux(kstep, nsub, chemtbl, kintbl, &rttbl, subcatch, &ctrl);
             }
             if (ctrl.stream_efflux == EFFLUX_ON) {
@@ -144,15 +150,23 @@ int main(int argc, char *argv[])
             }
 
       
-            // if (kstep < 2) {
+            // if (kstep < 10) {
             //     for (int kspc = 0; kspc < rttbl.num_spc; kspc++)
+            //     {
+                    
+            //         printf("(after efflux) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[UZ].tot_conc[kspc]);
+            //     }
+            // }
+
+            PrintDailyResults(fp, ctrl.transpt, ctrl.soil_efflux, ctrl.stream_efflux, steps[kstep], nsub, &rttbl, subcatch);
+
+            // if (kstep < 2) {
+            //     for (int kspc = 0; kspc < rttbl.num_ssc; kspc++)
             //     {
                     
             //         printf("(after efflux) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[STREAM].tot_conc[kspc]);
             //     }
             // }
-
-            PrintDailyResults(fp, ctrl.transpt, ctrl.soil_efflux, ctrl.stream_efflux, steps[kstep], nsub, &rttbl, subcatch);
 
             if (ctrl.transpt == KIN_REACTION)
             {
@@ -199,7 +213,7 @@ int main(int argc, char *argv[])
 
             if (ctrl.soil_efflux == EFFLUX_ON) {
 
-                SolveSpeciation(chemtbl, &ctrl, &rttbl, 0, &subcatch_numexp[0].chms[UZ], "SHALLOW");
+                ShallowSpeciation(nsub, chemtbl, &ctrl, &rttbl, subcatch_numexp);
                 SoilEfflux(kstep, nsub, chemtbl, kintbl, &rttbl, subcatch_numexp, &ctrl);
             }
             if (ctrl.stream_efflux == EFFLUX_ON) {
@@ -215,7 +229,7 @@ int main(int argc, char *argv[])
             if (ctrl.transpt == KIN_REACTION)
             {
                 // In reaction mode, simulate reaction for soil, and speciation for stream
-                Reaction(kstep, nsub, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
+                Reaction(kstep, nsub, ctrl.step_size, steps_numexp, chemtbl, kintbl, &rttbl, subcatch_numexp);
             }
             else
             {
