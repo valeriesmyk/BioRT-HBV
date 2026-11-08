@@ -78,6 +78,7 @@
 #define PRCP_ONLY 2
 #define DISS_ONLY 3
 #define MONOD 4
+#define GAS_EXCHANGE 5
 
 extern int verbose_mode;
 
@@ -162,14 +163,21 @@ typedef struct kintbl_struct
     double inhib_para[MAXDEP]; // parameters that controls this inhibition
     double atmos_conc;         // atmospheric concentration of the mineral, if it is a gas
     double D_soil;             // diffusion coefficient in soil, if it is a gas, added 2025-10-15
-    double k_stream;           // diffusion coefficient in stream, if it is a gas, added 2025-10-15
-    double K_henry;            // Henry's law constant, mol/(m^3 * Pa)
+    double k_stream;           // gas transfer velocity in stream, if it is a gas, added 2025-10-15
+    double K_henry;            // Henry's law constant, mol/L * atm
     double q10_soil_efflux;    // Q10 factor (-)
     double q10_stream_evasion; // Q10 factor (-)
     double sw_thld;            // threshold in soil moisture function (-)
     double sw_exp;             // exponent in soil moisture function (-)
+    double sw_thld_efflux;            // threshold in soil moisture function (-)
+    double sw_exp_efflux;             // exponent in soil moisture function (-)
     double Q_thld;             // threshold in discharge dependence function
     double Q_exp;              // exponent in discharge dependence function
+    double Q_thld_efflux;             // threshold in discharge dependence function
+    double Q_exp_efflux;              // exponent in discharge dependence function
+    double area_alpha;     // constant in stream area scaling function 
+    double area_beta;     // exponent in stream area scaling function
+    double catchment_area; // catchment area, km^2
 
 } kintbl_struct;
 
@@ -232,6 +240,7 @@ typedef struct subcatch_struct
 #define fopen _custom_fopen
 #define biort_printf(...) _custom_printf(verbose_mode, __VA_ARGS__)
 #if defined(_WIN32) || defined(_WIN64)
+#include <direct.h>
 #define mkdir(path) _mkdir((path))
 #else
 #define mkdir(path) mkdir(path, 0755)
@@ -264,7 +273,7 @@ void ReadChem(const char[], ctrl_struct *, rttbl_struct *, chemtbl_struct[], kin
 void ReadCini(const char[], const chemtbl_struct *, rttbl_struct *, subcatch_struct[]);
 void ReadConc(FILE *, int, const chemtbl_struct[], int *, double[], double[], double[], double[], double[], double[], double[]);
 void ReadDHParam(const char[], int, double *);
-void ReadEfflux(const char[], rttbl_struct *, chemtbl_struct[], kintbl_struct[]);
+void ReadEfflux(const char[], rttbl_struct *, chemtbl_struct[], kintbl_struct[], int, int);
 void ReadHbvParam(const char[], int, subcatch_struct[]);
 void ReadHbvResults(const char[], int, double, int *, double **, subcatch_struct[], int);
 void ReadPrecipChem(const char[], int, double, int *, double **, subcatch_struct[], int, const chemtbl_struct[], int);
@@ -281,6 +290,7 @@ int roundi(double);
 //     subcatch_struct [], FILE *);//2021-09-09
 double SoilTempFactor(double, double);
 double SoilMoistFactor(double, double, double);
+double StreamAreaFactor(double, double, double);
 int SolveReact(double, const chemtbl_struct[], const kintbl_struct[], const rttbl_struct *, double, double,
                double, double, chmstate_struct *);
 int SolveSpeciation(const chemtbl_struct[], const ctrl_struct *, const rttbl_struct *, int, chmstate_struct *, char[]);
@@ -295,6 +305,8 @@ void StreamEfflux(int, int, const chemtbl_struct[], const kintbl_struct[],
             const rttbl_struct *, subcatch_struct[], const ctrl_struct *);
 void AqueousEquivalent(const char *, char *);
 void StreamSpeciation(int, int, const chemtbl_struct[], const ctrl_struct *, const rttbl_struct *,
+                      subcatch_struct[]);
+void ShallowSpeciation(int, const chemtbl_struct[], const ctrl_struct *, const rttbl_struct *,
                       subcatch_struct[]);
 void SurfaceReaction(int, int, int, double, const double[], const chemtbl_struct[], const kintbl_struct[],
                      const rttbl_struct *, subcatch_struct[]);
