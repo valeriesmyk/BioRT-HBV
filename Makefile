@@ -107,4 +107,4 @@ clean:			## Clean executables and objects
 	@echo
 	@echo "... Cleaning ..."
 	@echo
-	@$(RM) $(SRCDIR)/*.o *~ $(EXICUTABLE)
+	@$(RM) $(SRCDIR)/*.o *~ $(EXECUTABLE)
