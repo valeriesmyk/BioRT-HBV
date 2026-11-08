@@ -38,13 +38,18 @@ void ReadCini(const char dir[], const chemtbl_struct *chemtbl, rttbl_struct *rtt
     {
         if (subcatch[0].chms[LZ].k_cini[i + rttbl->num_stc - rttbl->num_min] != subcatch[0].chms[UZ].k_cini[i + rttbl->num_stc - rttbl->num_min])
         {
-            biort_printf(VL_ERROR, "k for minerals in cini should be same in both UZ and LZ \n");
+            biort_printf(VL_ERROR, "k for minerals in cini should be same in surface, stream, UZ, and LZ \n");
             exit(EXIT_FAILURE);
         }
         // added 2025-09-25
         if (subcatch[0].chms[LZ].k_cini[i + rttbl->num_stc - rttbl->num_min] != subcatch[0].chms[STREAM].k_cini[i + rttbl->num_stc - rttbl->num_min])
         {
-            biort_printf(VL_ERROR, "k for minerals in cini should be same in stream, UZ, and LZ \n");
+            biort_printf(VL_ERROR, "k for minerals in cini should be same in surface, stream, UZ, and LZ \n");
+            exit(EXIT_FAILURE);
+        }
+        if (subcatch[0].chms[LZ].k_cini[i + rttbl->num_stc - rttbl->num_min] != subcatch[0].chms[SURFACE].k_cini[i + rttbl->num_stc - rttbl->num_min])
+        {
+            biort_printf(VL_ERROR, "k for minerals in cini should be same in surface, stream, UZ, and LZ \n");
             exit(EXIT_FAILURE);
         }
     }
