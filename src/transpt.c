@@ -162,7 +162,7 @@ void Transpt(int step, int nsub, const chemtbl_struct *chemtbl, rttbl_struct *rt
 
             // added 2025-09-26: Calculating stream concentrations including stream passive water storage and solutes in
             // hyporheic zone
-            // printf("Water storage in transport: %f\n", subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2] + subcatch[ksub].ws[step][STREAM]);
+
             subcatch[ksub].chms[STREAM].tot_conc[kspc] =
                 (subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2] + subcatch[ksub].ws[step][STREAM] > 0.0) ? subcatch[ksub].chms[STREAM].tot_mol[kspc] / (subcatch[ksub].q[step][Q0] + subcatch[ksub].q[step][Q1] + subcatch[ksub].q[step][Q2] + subcatch[ksub].ws[step][STREAM]) : ZERO_CONC;
         }
@@ -236,10 +236,7 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                     T_dependence = SoilTempFactor(kintbl[i].q10_stream_evasion, atmos_T);                                 // Q10 temperature dependence
                     Q_dependence = SoilMoistFactor(discharge_fraction, kintbl[i].Q_thld_efflux, kintbl[i].Q_exp_efflux); // Stream saturation dependency
                     stream_area_correction = StreamAreaFactor(subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2], kintbl[i].area_alpha, kintbl[i].area_beta) / kintbl[i].catchment_area;
-                    // printf("k_stream: %f, Stream area correction: %f, corrected_k: %f\n", kintbl[i].k_stream , stream_area_correction, kintbl[i].k_stream * stream_area_correction);
-                    
-                    
-                    
+        
                     // find aqueous form of the gas, populate aqueousString with this name
                     // e.g. CO2(*g) --> CO2(aq)
                     // e.g. CH4(g) --> CH4(aq)
@@ -314,7 +311,7 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                                 // Set primary species concentration to low value if it dips below zero.
                                 if (subcatch[ksub].chms[STREAM].tot_conc[j] < 0.0)
                                 {
-                                    printf("Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
+                                    biort_printf(VL_NORMAL, "Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
                                     subcatch[ksub].chms[STREAM].tot_conc[j] = 1e-10;
                                 }
                                 // Calculate total stream concentration by dividing total moles by total water volume in the stream
@@ -333,7 +330,7 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                         subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] -= (dC / 1000);
                         if (subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] < 0.0)
                         {
-                            printf("Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
+                            biort_printf(VL_NORMAL, "Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
 
                             subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] = 1e-10;
                         }
@@ -392,9 +389,7 @@ void SoilEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                 atmos_T = subcatch[ksub].tmp[kstep];                                                      // current atmospheric temperature, C
                 T_dependence = SoilTempFactor(kintbl[i].q10_soil_efflux, atmos_T);                                    // Q10 temperature dependence
                 Sw_dependence = SoilMoistFactor(satn, kintbl[i].sw_thld_efflux, kintbl[i].sw_exp_efflux);               // Soil saturation dependency
-                
-                // printf("SW dependence: %f, satn: %f\n", Sw_dependence, satn);
-                
+
                 // find aqueous form of the gas, populate aqueousString with this name
                 // e.g. CO2(*g) --> CO2(aq)
                 // e.g. CH4(g) --> CH4(aq)
@@ -435,11 +430,7 @@ void SoilEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                 }
                 // total water storage in UZ
                 water_depth = subcatch[ksub].ws[kstep][UZ] / 1000;
-                // printf("Q10_soil_efflux: %f\n", kintbl[i].q10_soil_efflux);
-                // printf("SW_exp, SW_threshold: %f\n", kintbl[i].sw_thld_efflux, sw_exp_efflux);
-                // printf("water depth UZ: %f, divided by 1000: %f\n", subcatch[ksub].ws[kstep][UZ] , water_depth);
-                // printf("depth UZ: %f, diffusion_length: %f\n", subcatch[ksub].d_uz, diffusion_length);
-             
+
                 // Fick's Law of diffusion
                 // rate of gas efflux = D (diffusion coefficient) * (dC  / dz) * f(T) * f(Sw) = [mol m-1 timestep-1]
                 // D (m^2 / timestep)
@@ -454,7 +445,6 @@ void SoilEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
 
                 // calculate kp (D normalized by diffusion length)
                 kp = (kintbl[i].D_soil / diffusion_length) * Sw_dependence * T_dependence; // m/step
-                // printf("D_soil: %f, SW_dep:%f, T_dep: %f, kp: %f\n", kintbl[i].D_soil, Sw_dependence, T_dependence, kp);
                 // calculate kp · f(T) · f(Sw) ·Δt / h
                 kp_h_m = kp / water_depth;   // dimensionless / step
 
@@ -466,10 +456,7 @@ void SoilEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                 // Multiply concentration change by depth of water to obtain flux (= moles removed per m2)
                 subcatch[ksub].efflux_rate[UZ][i] = dC * water_depth; // mol m-2 step-1
 
-                // if (kstep < 10) {
-                //     printf("kp_h_m: %f, e^-kp_h_m: %f,  (1.0 - exp(-kp_h_m) : %f, gradient: %f,  dC: %f, water depth: %f, satn: %f, efflux rate: %f\n", -kp_h_m, exp(-kp_h_m), (1-exp(-kp_h_m)), (soil_conc - atmos_conc), dC, water_depth, satn, subcatch[ksub].efflux_rate[UZ][i]);
-                // }
-
+    
                 // if the aqueous species is a secondary species, we need to update the total concentration of all of the
                 // primary species that it contributes to.
                 if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) >= rttbl->num_stc)
@@ -489,7 +476,7 @@ void SoilEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                             // Set primary species concentration to low value if it dips below zero.
                             if (subcatch[ksub].chms[UZ].tot_conc[j] < 0.0)
                             {
-                                printf("Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
+                                biort_printf(VL_NORMAL, "Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
                                 subcatch[ksub].chms[UZ].tot_conc[j] = 1e-10;
                             }
                             // Calculate total UZ concentration by dividing total moles by total water storage in the UZ
@@ -503,7 +490,7 @@ void SoilEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                     subcatch[ksub].chms[UZ].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] -= (dC / 1000);
                     if (subcatch[ksub].chms[UZ].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] < 0.0)
                     {
-                        printf("Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
+                        biort_printf(VL_NORMAL, "Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
 
                         subcatch[ksub].chms[UZ].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] = 1e-10;
                     }

@@ -107,9 +107,7 @@ void ReadPrecipChem(const char dir[], int nsub, double stepsize, int *nsteps, do
                 if (kspc == pH_index && pH_convert == 1)
                 {
                     fscanf(fp, "%lf", &subcatch[ksub].prcp_conc_time[kstep][kspc]);
-                    // printf("  step = %d, converting time-series precipitation pH (%lf) to ", kstep, subcatch[ksub].prcp_conc_time[kstep][kspc]);
                     subcatch[ksub].prcp_conc_time[kstep][kspc] = pow(10, -subcatch[ksub].prcp_conc_time[kstep][kspc]);
-                    // printf("H+ concentration (%lf) \n", subcatch[ksub].prcp_conc_time[kstep][kspc]);
                 }
                 else
                 {

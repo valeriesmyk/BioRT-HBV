@@ -60,7 +60,6 @@ void ReadEfflux(const char dir[], rttbl_struct *rttbl, chemtbl_struct chemtbl[],
     {
         NextLine(fp, cmdstr, &lno);
         sscanf(cmdstr, "%s", temp_str);
-        printf("%s\n", cmdstr);
         int matched = 0;
         for (int j = 0; j < rttbl->num_min; j++)
         {

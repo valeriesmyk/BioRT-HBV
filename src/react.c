@@ -368,8 +368,6 @@ int SolveReact(double stepsize, const chemtbl_struct chemtbl[], const kintbl_str
 
             volume_fraction_gas = ((chms->prim_conc[i + rttbl->num_stc - rttbl->num_min] /  porosity) / (1 - satn)  ) * chemtbl[i + rttbl->num_stc - rttbl->num_min].molar_vol / 1000; // L gas /L air of gas form
 
-            // printf("Find chem: %i, Conc aqueous CO2 UZ: %f\n", FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) -  rttbl->num_stc, chms->sec_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) - rttbl->num_stc]);
- 
             
             gradient *= (volume_fraction_gas * henrys_constant) - iap[i];
      
