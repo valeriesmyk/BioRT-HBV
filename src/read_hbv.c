@@ -160,6 +160,7 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
             subcatch[ksub].ws[kstep][LZ] += subcatch[ksub].res_lz;
             subcatch[ksub].ws[kstep][UZ] += subcatch[ksub].ws[kstep][SM];
             subcatch[ksub].ws[kstep][STREAM] += subcatch[ksub].res_stream; // 2025-10-15
+
         }
         for (kstep = 0; kstep < *nsteps; kstep++)
         {
@@ -170,11 +171,15 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
 
             if (subcatch[ksub].ws[kstep][UZ] > (subcatch[ksub].d_uz * subcatch[ksub].porosity_uz))
             {
+                printf("Total UZ water: %f\n", subcatch[ksub].ws[kstep][UZ]);
+                printf("Total UZ pore space: %f\n", subcatch[ksub].d_uz * subcatch[ksub].porosity_uz);
                 biort_printf(VL_ERROR, "\nWater storage in UZ exceeds maximum water storage capacity at line %d.\n", kstep);
                 exit(EXIT_FAILURE);
             }
             if (subcatch[ksub].ws[kstep][LZ] > (subcatch[ksub].d_lz * subcatch[ksub].porosity_lz))
             {
+                printf("Total LZ water: %f\n", subcatch[ksub].ws[kstep][LZ]);
+                printf("Total LZ pore space: %f\n", subcatch[ksub].d_lz * subcatch[ksub].porosity_lz);
                 biort_printf(VL_ERROR, "\nWater storage in LZ exceeds maximum water storage capacity at line %d.\n", kstep);
                 exit(EXIT_FAILURE);
             }
@@ -182,6 +187,8 @@ void ReadHbvResults(const char dir[], int nsub, double stepsize, int *nsteps, do
 
             if ((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) > (subcatch[ksub].d_stream * subcatch[ksub].porosity_stream))
             {
+                printf("Total stream water: %f\n", subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]);
+                printf("Total stream pore space: %f\n", subcatch[ksub].d_stream * subcatch[ksub].porosity_stream);
                 biort_printf(VL_ERROR, "\nWater storage in STREAM exceeds maximum water storage capacity at line %d.\n", kstep);
                 exit(EXIT_FAILURE);
             }
