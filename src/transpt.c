@@ -294,7 +294,8 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                     dC = (stream_conc -  atmos_conc) * (1.0 - exp(-1*kdt_h));          // mol/m3 lost (negative = invasion)
                     // Multiply concentration change by depth of water to obtain flux rate
                     subcatch[ksub].efflux_rate[STREAM][i]  = dC * ((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) / 1000.0);               // mol m-2 step-1, equals moles removed
-
+                    
+                    // printf("Efflux Rate: %f, stream conc: %f, dC:%f\n",  subcatch[ksub].efflux_rate[STREAM][i], stream_conc, dC);
                     // if the aqueous species is a secondary species, we need to update the total concentration of all of the
                     // primary species that it contributes to.
                     if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) >= rttbl->num_stc)
@@ -306,12 +307,16 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                             if (rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] != 0)
                             {
                                 // Subtract total concentration lost to efflux * stoichiometric contribution to primary species total concentration
+                                // printf("Conc of %s before: %f\n", chemtbl[j].name, subcatch[ksub].chms[STREAM].tot_conc[j]);
+                                // printf("dC: %f\n", (dC / 1000) * rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]);
                         
                                 subcatch[ksub].chms[STREAM].tot_conc[j] -= ((dC / 1000) * rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]);
                                 // Set primary species concentration to low value if it dips below zero.
+                                // printf("Conc of %s after: %f\n", chemtbl[j].name, subcatch[ksub].chms[STREAM].tot_conc[j]);
                                 if (subcatch[ksub].chms[STREAM].tot_conc[j] < 0.0)
                                 {
-                                    biort_printf(VL_NORMAL, "Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
+                                    // printf("Here\n");
+                                    biort_printf(VL_NORMAL, "Stream efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
                                     subcatch[ksub].chms[STREAM].tot_conc[j] = 1e-10;
                                 }
                                 // Calculate total stream concentration by dividing total moles by total water volume in the stream
@@ -330,7 +335,7 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                         subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] -= (dC / 1000);
                         if (subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] < 0.0)
                         {
-                            biort_printf(VL_NORMAL, "Soil efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
+                            biort_printf(VL_NORMAL, "Stream efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
 
                             subcatch[ksub].chms[STREAM].tot_conc[FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] = 1e-10;
                         }

@@ -89,7 +89,6 @@ void StreamReaction(int kstep, int nsub, int ctrl_streamreaction, double stepsiz
 
         if (((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) > 0.0) & (ctrl_streamreaction == 1))
         {
-
             temp = subcatch[ksub].tmp[kstep];
             porosity = subcatch[ksub].porosity_stream;
             depth = subcatch[ksub].d_stream;
