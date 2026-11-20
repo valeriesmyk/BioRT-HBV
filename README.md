@@ -98,28 +98,41 @@ The model will run `RECYCLE + 1` times.
 Set to 0 to disable activity model.
 Set to 1 to use the Debye-Huckel equation.
 
-`RELMIN`:
-Mineral volume fraction mode.
-Set to 0 if you input absolute volume fraction.
-Set to 1 if you input relative fraction (to total mineral volume fraction).
-
 `TRANSPORT_ONLY`:
 Transport only mode switch.
 Set to 0 to turn on reactions.
 Set to 1 to run transport only mode with reactions skipped.
 
-`CEMENTATION`:
-Cementation factor.
+`SF_REACTION`:
+Surface reaction mode switch.
+Set to 0 to deactivate surface reactions.
+Set to 1 to activate surface reactions.
+
+`NUMEXP`:
+Numerical experiment switch.
+Set to 0 to run in normal mode.
+Set to 1 to run numerical experiment.
 
 `TEMPERATURE`:
 Field temperature in degree celsius.
 
-`SW_THRESHOLD` and `SW_EXP`:
-Threshold and exponent parameters in soil moisture control function.
-Set `SW_THRESHOLD` to 1 to use increase behavior.
+`STEP_SIZE`:
+Time resolution of input drivers in seconds 
 
 `Q10`:
-*Q*<sub>10</sub> parameter for reactions.
+Q10 parameter in temperature dependence function.
+Set `n_alpha` as 1 to deactivate this dependency.
+
+`SW_THRESHOLD` and `SW_EXP`:
+Threshold and exponent parameters in soil moisture control function.
+`SW_THRESHOLD` represents the soil moisture at which reaction rates are at maximum and 
+`SW_EXP` determines the shape of soil moisture dependency function.
+Set `SW_EXP` to 0 to deactivate soil moisture dependency.
+
+`n_alpha`:
+Parameter used for depth dependency.
+Set `n_alpha` as 0 to deactivate this dependency.
+
 
 The `PRIMARY_SPECIES` block lists all primary species to be simulated.
 The `SECONDARY_SPECIES` block lists all secondary species the users would like to track.
