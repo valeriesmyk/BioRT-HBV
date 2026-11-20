@@ -185,20 +185,26 @@ After running the simulation, an output file containing the concentrations of al
 
 The header line shows the names of all species, followed by a suffix indicating locations (and rates).
 
-`_inf`:
-Infiltration concentrations (mol L<sup>-1</sup>).
+`_SNOW`:
+Snowmelt concentrations (mol L<sup>-1</sup>).
 
-`_UZ`:
-Upper zone concentrations (mol L<sup>-1</sup>).
+`_SF`:
+Surface zone and Q0 flow concentrations (mol L<sup>-1</sup>).
 
-`_LZ`:
-Lower zone concentrations (mol L<sup>-1</sup>).
+`_SZ`:
+Shallow zone and Q1 flow concentrations  (mol L<sup>-1</sup>).
+
+`_DZ`:
+Deep zone and Q0 flow concentrations (mol L<sup>-1</sup>).
 
 `_riv`:
 Stream concentrations (mol L<sup>-1</sup>).
 
-`_rate_UZ`:
-Upper zone mineral reaction rates (mol m<sup>-2</sup> day<sup>-1</sup>)
+`_rate_SF`:
+Surface zone mineral reaction rates (mol m<sup>-2</sup> day<sup>-1</sup>)
 
-`_rate_LZ`:
-Lower zone mineral reaction rates (mol m<sup>-2</sup> day<sup>-1</sup>)
+`_rate_SZ`:
+Shallow zone mineral reaction rates (mol m<sup>-2</sup> day<sup>-1</sup>)
+
+`_rate_DZ`:
+Deep zone mineral reaction rates (mol m<sup>-2</sup> day<sup>-1</sup>)
