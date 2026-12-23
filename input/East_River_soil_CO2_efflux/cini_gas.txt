@@ -1,4 +1,4 @@
 SOIL_EFFLUX
 CO2(*g)   -atmos_conc   427   -D*_soil  11.0  -K_henry   3.4e-2   -q10  1.2  -SW_threshold   0.0   -SW_exp   1.1
 STREAM_EVASION
-CO2(*g)   -atmos_conc   427   -k_stream   2100   -K_henry   3.4e-2   -q10 1.33   -Q_threshold   1.0   -Q_exp   0.43  -catchment_area 84.13    -area_alpha   0.2388   -area_beta    0.8068
+CO2(*g)   -atmos_conc   427   -k_stream   2100   -K_henry   3.4e-2   -q10 1.33   -Q_threshold   1.0   -Q_exp   0.43  -catchment_area 84.13    -area_gamma   0.2388   -area_epsilon    0.8068
