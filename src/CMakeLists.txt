@@ -14,6 +14,7 @@ add_executable(
     react.c 
     read_chem.c 
     read_cini.c 
+    read_efflux.c
     read_hbv.c 
     read_param.c 
     read_precipchem.c 
