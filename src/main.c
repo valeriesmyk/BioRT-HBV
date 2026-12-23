@@ -102,41 +102,19 @@ int main(int argc, char *argv[])
 
         {
 
-            // Transport and routing
+            // Transport and  routing
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch); // 2021-05-20
-            // if (kstep < 2) {
-            //     for (int kspc = 0; kspc < rttbl.num_spc; kspc++)
-            //     {
-                    
-            //         printf("(after transpt) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     }
-            // }
-            
-            
 
-             // Transport changes total concentrations. Primary concentrations needs to be updated using total
+            // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
             UpdatePrimConc(nsub, &rttbl, &ctrl, subcatch);
 
-            // if (kstep < 2) {
-            //     for (int kspc = 0; kspc < rttbl.num_spc; kspc++)
-            //     {
-                    
-            //         printf("(after update prim conc) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     }
-            // }
-
+            
+            
             // if there is Q0 flow, and reaction in surface is activated
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch);
 
-
-            // if (kstep < 10) {
-            //     for (int kspc = 0; kspc < rttbl.num_spc; kspc++)
-            //     {
-                    
-            //         printf("(after sf react) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[UZ].tot_conc[kspc]);
-            //     }
-            // }
+        
             if (ctrl.soil_efflux == EFFLUX_ON) {
                 ShallowSpeciation(nsub, chemtbl, &ctrl, &rttbl, subcatch);
                 SoilEfflux(kstep, nsub, chemtbl, kintbl, &rttbl, subcatch, &ctrl);
@@ -149,24 +127,7 @@ int main(int argc, char *argv[])
                 StreamSpeciation(kstep, nsub, chemtbl, &ctrl, &rttbl, subcatch);
             }
 
-      
-            // if (kstep < 10) {
-            //     for (int kspc = 0; kspc < rttbl.num_spc; kspc++)
-            //     {
-                    
-            //         printf("(after efflux) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[UZ].tot_conc[kspc]);
-            //     }
-            // }
-
             PrintDailyResults(fp, ctrl.transpt, ctrl.soil_efflux, ctrl.stream_efflux, steps[kstep], nsub, &rttbl, subcatch);
-
-            // if (kstep < 2) {
-            //     for (int kspc = 0; kspc < rttbl.num_ssc; kspc++)
-            //     {
-                    
-            //         printf("(after efflux) At step %i: Tot conc of %s is %f\n",  kstep, chemtbl[kspc].name, subcatch[0].chms[STREAM].tot_conc[kspc]);
-            //     }
-            // }
 
             if (ctrl.transpt == KIN_REACTION)
             {
@@ -203,11 +164,12 @@ int main(int argc, char *argv[])
             
             // Transport and routing
             Transpt(kstep, nsub, chemtbl, &rttbl, &ctrl, subcatch_numexp); // 2021-05-20
-
+            
              // Transport changes total concentrations. Primary concentrations needs to be updated using total
             // concentrations
             UpdatePrimConc(nsub, &rttbl, &ctrl, subcatch_numexp);
 
+        
             // if there is Q0 flow, and reaction in surface is activated
             SurfaceReaction(kstep, nsub, ctrl.sfreaction, ctrl.step_size, steps, chemtbl, kintbl, &rttbl, subcatch_numexp);
 

@@ -236,7 +236,7 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                     T_dependence = SoilTempFactor(kintbl[i].q10_stream_evasion, atmos_T);                                 // Q10 temperature dependence
                     Q_dependence = SoilMoistFactor(discharge_fraction, kintbl[i].Q_thld_efflux, kintbl[i].Q_exp_efflux); // Stream saturation dependency
                     stream_area_correction = StreamAreaFactor(subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2], kintbl[i].area_alpha, kintbl[i].area_beta) / kintbl[i].catchment_area;
-        
+                    
                     // find aqueous form of the gas, populate aqueousString with this name
                     // e.g. CO2(*g) --> CO2(aq)
                     // e.g. CH4(g) --> CH4(aq)
@@ -289,13 +289,19 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
 
                     // calculate − k · f(T) · f(Q) ·Δt / h)
                     kdt_h = (kintbl[i].k_stream * stream_area_correction * Q_dependence * T_dependence) / ((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) / 1000.0);   // dimensionless per step
+                    
+                    
                     // Substitute into equation to derive ΔC, C_old - C_new, the number of moles lost. Where positive = moles lost, negative = moles gained
                     // // dC = (C_old − C_eq)·(1 − e^(−kp · f(T) · f(Q) ·Δt / h))
                     dC = (stream_conc -  atmos_conc) * (1.0 - exp(-1*kdt_h));          // mol/m3 lost (negative = invasion)
+
+
+
                     // Multiply concentration change by depth of water to obtain flux rate
                     subcatch[ksub].efflux_rate[STREAM][i]  = dC * ((subcatch[ksub].ws[kstep][STREAM] + subcatch[ksub].q[kstep][Q0] + subcatch[ksub].q[kstep][Q1] + subcatch[ksub].q[kstep][Q2]) / 1000.0);               // mol m-2 step-1, equals moles removed
                     
-                    // printf("Efflux Rate: %f, stream conc: %f, dC:%f\n",  subcatch[ksub].efflux_rate[STREAM][i], stream_conc, dC);
+                    
+                    
                     // if the aqueous species is a secondary species, we need to update the total concentration of all of the
                     // primary species that it contributes to.
                     if (FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl) >= rttbl->num_stc)
@@ -307,15 +313,11 @@ void StreamEfflux(int kstep, int nsub, const chemtbl_struct chemtbl[],
                             if (rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)] != 0)
                             {
                                 // Subtract total concentration lost to efflux * stoichiometric contribution to primary species total concentration
-                                // printf("Conc of %s before: %f\n", chemtbl[j].name, subcatch[ksub].chms[STREAM].tot_conc[j]);
-                                // printf("dC: %f\n", (dC / 1000) * rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]);
-                        
+                
                                 subcatch[ksub].chms[STREAM].tot_conc[j] -= ((dC / 1000) * rttbl->conc_contrib[j][FindChem(aqueousString, rttbl->num_stc + rttbl->num_ssc, chemtbl)]);
                                 // Set primary species concentration to low value if it dips below zero.
-                                // printf("Conc of %s after: %f\n", chemtbl[j].name, subcatch[ksub].chms[STREAM].tot_conc[j]);
                                 if (subcatch[ksub].chms[STREAM].tot_conc[j] < 0.0)
                                 {
-                                    // printf("Here\n");
                                     biort_printf(VL_NORMAL, "Stream efflux rate of %s too high at time step %i.\n",  chemtbl[i + rttbl->num_stc - rttbl->num_min].name, kstep);
                                     subcatch[ksub].chms[STREAM].tot_conc[j] = 1e-10;
                                 }
